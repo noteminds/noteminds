@@ -34,6 +34,7 @@ user_memory.json
 # Claude Code workspace config — agent-local, not source
 .claude/
 HANDOFF.md
+.commit_msg.tmp
 
 # Model weights (downloaded on first run, not committed)
 *.bin
