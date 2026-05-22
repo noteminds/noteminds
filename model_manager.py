@@ -45,7 +45,7 @@ _ACTIVE = config.get_active_model()
 def _model_path(filename: Optional[str]) -> Optional[str]:
     if not filename:
         return None
-    return str(Path(config.BASE_DIR) / "models" / filename)
+    return str(config.MODELS_DIR / filename)
 
 # Main GGUF model path. Env var still overrides for power users / CI.
 GGUF_PATH = os.environ.get(

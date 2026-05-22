@@ -24,8 +24,8 @@ from schemas import (
 )
 
 
-EDGES_FILE = Path(config.BASE_DIR) / "edges.json"
-GOALS_FILE = Path(config.BASE_DIR) / "goals.json"
+EDGES_FILE = Path(config.EDGES_FILE)
+GOALS_FILE = Path(config.GOALS_FILE)
 
 
 # ── Notes ─────────────────────────────────────────────────────────────────────

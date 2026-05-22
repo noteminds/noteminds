@@ -51,7 +51,7 @@ from ui_pkg.state import _graph_click_state, _voice_command_state
 
 
 
-_CHAT_HISTORY_FILE = Path(config.BASE_DIR) / "chat_history.json"
+_CHAT_HISTORY_FILE = Path(config.CHAT_HISTORY_FILE)
 
 WELCOME_TEXT = (
     "Hi, I'm Mnemo — your local AI assistant. Here's what I can do:\n\n"

@@ -75,6 +75,9 @@ desktop.ini
 *.swp
 *.swo
 
+# PyInstaller scratch
+build.log
+
 # Secrets / credentials (never commit these)
 .env
 *.key

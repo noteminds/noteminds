@@ -156,7 +156,7 @@ def _voice_settings_path():
     """Returns the JSON file that stores the user's preferred voice."""
     from pathlib import Path
     import config
-    return Path(config.BASE_DIR) / "voice_settings.json"
+    return Path(config.VOICE_SETTINGS_FILE)
 
 
 def load_persisted_voice():

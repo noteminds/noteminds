@@ -235,7 +235,7 @@ def build_photo_tab():
     async def handle_upload(e):
         try:
             suffix = Path(e.name).suffix or ".png"
-            uploads_dir = Path(config.BASE_DIR) / "uploads"
+            uploads_dir = config.UPLOADS_DIR
             uploads_dir.mkdir(parents=True, exist_ok=True)
             from datetime import datetime as _dt
             stamp = _dt.now().strftime("%Y%m%d-%H%M%S-%f")[:21]

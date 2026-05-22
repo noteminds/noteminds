@@ -35,7 +35,7 @@ import config
 from repositories import EdgesRepository, GoalsRepository
 from schemas import Note
 
-CACHE_PATH = Path(config.BASE_DIR) / "graph.json"
+CACHE_PATH = Path(config.GRAPH_CACHE_FILE)
 
 # Hybrid score weights — should sum to ~1.0. Cosine dominates (it's the most
 # information-dense signal), but tag overlap + category + recency disambiguate

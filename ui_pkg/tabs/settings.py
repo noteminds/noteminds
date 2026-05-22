@@ -269,7 +269,7 @@ def _build_settings_data_panel():
         n_notes = _shared._vector_store.notes_col.count() if _shared._vector_store else 0
     except Exception:
         n_notes = 0
-    chroma_dir = Path(config.BASE_DIR) / "chroma_db"
+    chroma_dir = Path(config.CHROMA_PERSIST_DIR)
     try:
         total_bytes = sum(
             f.stat().st_size for f in chroma_dir.rglob("*") if f.is_file()
@@ -317,7 +317,7 @@ def _build_settings_data_panel():
             def _clear_chat():
                 try:
                     _shared._agent.reset()
-                    chat_file = Path(config.BASE_DIR) / "chat_history.json"
+                    chat_file = Path(config.CHAT_HISTORY_FILE)
                     if chat_file.exists():
                         chat_file.write_text("[]", encoding="utf-8")
                     ui.notify("Chat cleared", position="bottom")
@@ -345,7 +345,7 @@ def _build_settings_data_panel():
                                   "srs_cards.json", "contacts.json",
                                   "quiz_log.json", "privacy_log.json",
                                   "chat_history.json"):
-                        fp = Path(config.BASE_DIR) / fname
+                        fp = config.DATA_DIR / fname
                         if fp.exists():
                             zf.write(fp, arcname=fname)
                     try:
@@ -436,7 +436,7 @@ def _build_settings_data_panel():
                     for fname in ("tasks.json", "schedule.json",
                                   "srs_cards.json", "contacts.json",
                                   "quiz_log.json", "chat_history.json"):
-                        fp = Path(config.BASE_DIR) / fname
+                        fp = config.DATA_DIR / fname
                         if fp.exists():
                             fp.write_text(
                                 "[]" if fname.endswith(".json") else "",

@@ -79,7 +79,7 @@ def build_graph_tab():
 
     # Prefer a bundled local Cytoscape (./static/cytoscape.min.js) so the
     # "zero bytes to internet" guarantee holds. Fall back to CDN if absent.
-    cyto_local = Path(config.BASE_DIR) / "static" / "cytoscape.min.js"
+    cyto_local = config.STATIC_DIR / "cytoscape.min.js"
     if cyto_local.exists():
         # Mount once, idempotent
         if not getattr(ng_app, "_nm_static_mounted", False):

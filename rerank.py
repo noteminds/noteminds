@@ -17,6 +17,7 @@ candidates in their original cosine order so retrieval never breaks.
 import json
 import re
 import time
+from pathlib import Path
 from typing import Optional
 
 import config
@@ -25,7 +26,7 @@ import config
 # Module-level toggle so callers can flip reranking off without changing
 # call sites (e.g. from the Settings panel or for benchmarking).
 _RERANK_ENABLED = True
-_PREFS_FILE = config.BASE_DIR / "rerank_prefs.json"
+_PREFS_FILE = Path(config.RERANK_PREFS_FILE)
 
 
 def _load_pref() -> bool:

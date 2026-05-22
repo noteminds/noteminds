@@ -1,7 +1,31 @@
 import json
+import os
+import sys
 from pathlib import Path
 
-BASE_DIR = Path(__file__).parent
+# ── Filesystem layout ────────────────────────────────────────────────────────
+# APP_DIR is where the code/static assets live (read-only when frozen by
+# PyInstaller). DATA_DIR is where everything the user mutates lives — vector
+# store, JSON files, downloaded models, uploads, preferences.
+#
+# In a frozen build APP_DIR points to sys._MEIPASS (the temp extraction dir
+# for --onefile, or the install dir for --onedir). Writing there is unsafe,
+# so all user data must go through DATA_DIR.
+
+if getattr(sys, "frozen", False):
+    APP_DIR = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
+else:
+    APP_DIR = Path(__file__).parent
+
+# Override for tests / portable installs.
+DATA_DIR = Path(os.environ.get("NOTEMINDS_DATA_DIR",
+                               str(Path.home() / ".noteminds")))
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+# Back-compat alias. New code should use APP_DIR (for bundled assets) or
+# DATA_DIR (for user data) explicitly. BASE_DIR remains as APP_DIR so any
+# straggling read-only access still works.
+BASE_DIR = APP_DIR
 
 # ── Model registry ────────────────────────────────────────────────────────────
 # Models that NoteMinds ships with. All are ungated on Hugging Face so the
@@ -50,8 +74,8 @@ DEFAULT_MODEL_ID = "microsoft/Phi-3.5-mini-instruct"
 # Active-model preference is stored OUTSIDE the repo, in the user's home
 # directory, so reinstalling/updating NoteMinds doesn't reset it and so the
 # project tree stays clean.
-USER_DATA_DIR = Path.home() / ".noteminds"
-PREFERENCES_FILE = USER_DATA_DIR / "preferences.json"
+USER_DATA_DIR = DATA_DIR  # back-compat alias
+PREFERENCES_FILE = DATA_DIR / "preferences.json"
 
 
 def _read_preferences() -> dict:
@@ -108,20 +132,75 @@ MAX_NEW_TOKENS = 1024
 TEMPERATURE = 0.7
 TOP_P = 0.9
 
-# Storage
-CHROMA_PERSIST_DIR = str(BASE_DIR / "chroma_db")
-TASKS_FILE = str(BASE_DIR / "tasks.json")
-CONTACTS_FILE = str(BASE_DIR / "contacts.json")
-SCHEDULE_FILE = str(BASE_DIR / "schedule.json")
-SRS_CARDS_FILE = str(BASE_DIR / "srs_cards.json")
-QUIZ_LOG_FILE = str(BASE_DIR / "quiz_log.json")
-PRIVACY_LOG_FILE = str(BASE_DIR / "privacy_log.json")
+# ── Writable storage (DATA_DIR) ──────────────────────────────────────────────
+# Everything the user mutates lives under ~/.noteminds. Safe to wipe — only
+# user data, never code. Filenames preserved for back-compat with existing
+# installations; migration of pre-refactor in-repo files happens on first boot
+# (see _migrate_legacy_data_files below).
+
+CHROMA_PERSIST_DIR = str(DATA_DIR / "chroma_db")
+TASKS_FILE = str(DATA_DIR / "tasks.json")
+CONTACTS_FILE = str(DATA_DIR / "contacts.json")
+SCHEDULE_FILE = str(DATA_DIR / "schedule.json")
+SRS_CARDS_FILE = str(DATA_DIR / "srs_cards.json")
+QUIZ_LOG_FILE = str(DATA_DIR / "quiz_log.json")
+PRIVACY_LOG_FILE = str(DATA_DIR / "privacy_log.json")
+CHAT_HISTORY_FILE = str(DATA_DIR / "chat_history.json")
+VOICE_SETTINGS_FILE = str(DATA_DIR / "voice_settings.json")
+GRAPH_CACHE_FILE = str(DATA_DIR / "graph.json")
+EDGES_FILE = str(DATA_DIR / "edges.json")
+GOALS_FILE = str(DATA_DIR / "goals.json")
+RERANK_PREFS_FILE = str(DATA_DIR / "rerank_prefs.json")
+UPLOADS_DIR = DATA_DIR / "uploads"
+MODELS_DIR = DATA_DIR / "models"
+
 EMBEDDING_MODEL = "all-MiniLM-L6-v2"
 
-# Demo data
-DEMO_DATA_DIR = BASE_DIR / "demo_data"
+# ── Bundled (read-only) assets ───────────────────────────────────────────────
+DEMO_DATA_DIR = APP_DIR / "demo_data"
 SAMPLE_NOTES_FILE = DEMO_DATA_DIR / "sample_notes.json"
 SAMPLE_IMAGES_DIR = DEMO_DATA_DIR / "sample_images"
+STATIC_DIR = APP_DIR / "static"
+
+
+def _migrate_legacy_data_files() -> None:
+    """One-time move of pre-refactor files from APP_DIR root into DATA_DIR.
+
+    Earlier versions wrote JSON state next to the source files. After the
+    PyInstaller refactor the canonical home is ~/.noteminds. On first boot
+    we move what's there so users don't lose data when they upgrade.
+    Skipped entirely under PyInstaller (APP_DIR is read-only)."""
+    if getattr(sys, "frozen", False):
+        return
+    legacy_names = [
+        "tasks.json", "contacts.json", "schedule.json", "srs_cards.json",
+        "quiz_log.json", "privacy_log.json", "chat_history.json",
+        "voice_settings.json", "graph.json", "edges.json", "goals.json",
+        "rerank_prefs.json",
+    ]
+    for name in legacy_names:
+        src = APP_DIR / name
+        dst = DATA_DIR / name
+        if src.exists() and not dst.exists():
+            try:
+                src.replace(dst)
+            except OSError:
+                pass
+    # chroma_db, models/, uploads/ — move whole dirs if present and absent
+    # in DATA_DIR. Don't merge; first wins.
+    for dirname in ("chroma_db", "models", "uploads"):
+        src = APP_DIR / dirname
+        dst = DATA_DIR / dirname
+        if src.exists() and src.is_dir() and not dst.exists():
+            try:
+                src.rename(dst)
+            except OSError:
+                pass
+
+
+_migrate_legacy_data_files()
+UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+MODELS_DIR.mkdir(parents=True, exist_ok=True)
 
 NOTE_CATEGORIES = [
     "todo",        # general to-do items

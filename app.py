@@ -116,7 +116,7 @@ def main_page():
         # Live counts for sidebar badges (best-effort; failures = no badge)
         def _count_open_tasks():
             try:
-                p = Path(config.BASE_DIR) / "tasks.json"
+                p = Path(config.TASKS_FILE)
                 if p.exists():
                     return sum(1 for t in json.loads(p.read_text(encoding="utf-8"))
                                if (t.get("status") or ("done" if t.get("done") else "pending")) == "pending")
@@ -127,7 +127,7 @@ def main_page():
         def _count_upcoming_events():
             try:
                 from datetime import datetime
-                p = Path(config.BASE_DIR) / "schedule.json"
+                p = Path(config.SCHEDULE_FILE)
                 if p.exists():
                     today = datetime.now().date().isoformat()
                     return sum(
