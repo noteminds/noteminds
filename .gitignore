@@ -77,6 +77,18 @@ desktop.ini
 
 # PyInstaller scratch
 build.log
+*.log
+pip_out.txt
+pip_err.txt
+pv.txt
+pverr.txt
+
+# Installer build artifacts
+installer/Output/
+
+# License server local state
+license_server/*.sqlite
+license_server/.pytest_cache/
 
 # Secrets / credentials (never commit these)
 .env
