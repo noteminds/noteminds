@@ -22,6 +22,7 @@ import io
 import json
 import os
 import re
+import sys
 import threading
 from pathlib import Path
 from typing import Optional
@@ -120,6 +121,54 @@ def _try_load_vision_handler():
     return None
 
 
+def _ensure_gguf(gguf: Path) -> None:
+    """First-run hook: download the active model's GGUF if missing.
+
+    Blocks on stdin in interactive sessions; in non-interactive (CI, headless)
+    contexts it raises so the caller sees a clean FileNotFoundError instead of
+    hanging on a prompt that no one will answer.
+    """
+    repo = _ACTIVE["gguf_repo"]
+    fname = _ACTIVE["gguf_filename"]
+    print(f"\nModel '{_ACTIVE['display_name']}' is not installed locally.")
+    print(f"Need to download: {fname}  (~2.3 GB, one-time)")
+    print(f"Destination: {gguf.parent}")
+
+    if not sys.stdin.isatty():
+        raise FileNotFoundError(
+            f"GGUF model not found at {gguf} and no TTY for interactive download.\n"
+            f"Run once interactively, or:  hf download {repo} {fname} --local-dir \"{gguf.parent}\""
+        )
+
+    try:
+        answer = input("Download now? [Y/n]: ").strip().lower()
+    except EOFError:
+        answer = "n"
+    if answer and answer not in ("y", "yes", ""):
+        raise FileNotFoundError(
+            f"Download declined. Place {fname} in {gguf.parent} manually and retry."
+        )
+
+    try:
+        from huggingface_hub import hf_hub_download
+    except ImportError as e:
+        raise RuntimeError(f"huggingface_hub missing: {e}") from e
+
+    gguf.parent.mkdir(parents=True, exist_ok=True)
+    print(f"Downloading from {repo} ...")
+    downloaded = hf_hub_download(
+        repo_id=repo,
+        filename=fname,
+        local_dir=str(gguf.parent),
+    )
+    # hf_hub_download may return a path inside a cache layout; normalize to GGUF_PATH.
+    src = Path(downloaded)
+    if src.resolve() != gguf.resolve():
+        import shutil
+        shutil.move(str(src), str(gguf))
+    print(f"Downloaded to {gguf}\n")
+
+
 def load():
     """Load the GGUF model into VRAM (all layers if n_gpu_layers=-1).
     If an mmproj file is found, vision is enabled.
@@ -138,15 +187,7 @@ def load():
 
     gguf = Path(GGUF_PATH)
     if not gguf.exists():
-        repo = _ACTIVE["gguf_repo"]
-        fname = _ACTIVE["gguf_filename"]
-        raise FileNotFoundError(
-            f"GGUF model not found at {gguf}\n"
-            f"Active model: {_ACTIVE['display_name']} ({_ACTIVE['id']})\n"
-            "Download it with:\n"
-            f"  hf download {repo} {fname} --local-dir .\\models\n"
-            "Or change the active model in Settings → Diagnostics → Model."
-        )
+        _ensure_gguf(gguf)
 
     print(f"Loading {gguf.name} via llama.cpp ...")
     print(f"  n_ctx={N_CTX}, n_gpu_layers={N_GPU_LAYERS}")
