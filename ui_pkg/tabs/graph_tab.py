@@ -1052,7 +1052,7 @@ def build_graph_tab():
                 ui.notify("Digest already generating", type="warning")
                 return
             digest_state["busy"] = True
-            stats_label.text = "Generating weekly digest with Gemma 4…"
+            stats_label.text = "Generating weekly digest…"
             from datetime import datetime, timedelta
             cutoff = (datetime.now() - timedelta(days=7)).isoformat()
             data = _shared._vector_store.notes_col.get(
@@ -1142,7 +1142,7 @@ def build_graph_tab():
                 + "\n\n---\n\n".join(sample)
                 + "\n\nCONCEPTS:\n"
             )
-            stats_label.text = "Extracting concepts with Gemma 4…"
+            stats_label.text = "Extracting concepts…"
             try:
                 raw = await asyncio.to_thread(
                     model_manager.generate,

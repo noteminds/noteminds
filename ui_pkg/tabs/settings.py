@@ -464,8 +464,67 @@ def _build_settings_data_panel():
 
 
 def _build_settings_diagnostics_panel():
+    # ── Model selector ────────────────────────────────────────────────────
+    # Switching models requires a process restart — the GGUF is mmapped into
+    # VRAM at load() time. We persist the choice to ~/.noteminds/preferences
+    # and show a clear "restart required" hint after Apply.
+    _registry = config.MODEL_REGISTRY
+    _active_id = config.get_active_model_id()
+    _options = {mid: meta["display_name"] for mid, meta in _registry.items()}
+
+    with ui.element("div").classes("nm-card").style("padding:20px;margin-bottom:12px;"):
+        ui.html(
+            '<div style="font-size:10px;color:var(--nm-text-3);'
+            "text-transform:uppercase;letter-spacing:0.08em;"
+            'font-weight:600;margin-bottom:10px;">Model</div>'
+        )
+        model_select = ui.select(
+            options=_options,
+            value=_active_id,
+            label="Active local model",
+        ).props("dense outlined").style("width:100%;max-width:480px;")
+
+        _desc_html = ui.html(
+            f'<div style="font-size:12px;color:var(--nm-text-3);'
+            f'margin-top:8px;">{_html_escape(_registry[_active_id]["description"])}</div>'
+        )
+
+        def _on_model_change(_e=None):
+            mid = model_select.value
+            meta = _registry.get(mid, {})
+            _desc_html.set_content(
+                f'<div style="font-size:12px;color:var(--nm-text-3);'
+                f'margin-top:8px;">{_html_escape(meta.get("description", ""))}</div>'
+            )
+        model_select.on("update:model-value", _on_model_change)
+
+        def _apply_model():
+            mid = model_select.value
+            if mid == config.get_active_model_id():
+                ui.notify("Already active", position="bottom")
+                return
+            try:
+                config.set_active_model_id(mid)
+            except Exception as ex:
+                ui.notify(f"Failed to save preference: {ex}",
+                          type="negative", position="bottom")
+                return
+            ui.notify(
+                f"Switched to {_registry[mid]['display_name']}. "
+                "Restart NoteMinds to load the new model.",
+                type="warning", position="bottom", timeout=8000,
+            )
+
+        with ui.row().classes("no-wrap items-center").style("gap:8px;margin-top:12px;"):
+            ui.button("Apply", icon="check", on_click=_apply_model) \
+                .props("color=orange-9 unelevated dense")
+            ui.html(
+                '<div style="font-size:11px;color:var(--nm-text-3);">'
+                "Changing the model requires a restart.</div>"
+            )
+
     # Retrieval — LLM reranker toggle. Reranking costs roughly one extra
-    # ~300-token Gemma call per chat retrieval and per /find / summarize_topic
+    # ~300-token local-LLM call per chat retrieval and per /find / summarize_topic
     # call. Off → falls back to plain cosine ordering from Chroma.
     import rerank as _rerank
     with ui.element("div").classes("nm-card").style("padding:0 20px;"):
@@ -502,9 +561,10 @@ def _build_settings_diagnostics_panel():
         except Exception:
             rows.append(("llama.cpp", "—"))
         try:
+            _m = config.get_active_model()
             rows.append((
                 "Local model",
-                f"{config.LOCAL_MODEL_ID}",
+                f"{_m['display_name']}",
             ))
         except Exception:
             pass
@@ -600,8 +660,8 @@ def _build_settings_about_panel():
         "</div></div>"
         '<div style="font-size:14px;line-height:1.6;color:var(--nm-text-2);">'
         "A fully offline personal AI assistant for notes, tasks, and study. "
-        "Built with Gemma 4 E2B, ChromaDB, Whisper, Kokoro, and a great deal "
-        "of attention to keeping every byte on this machine.</div>"
+        "Built on a local LLM, ChromaDB, Whisper, and Kokoro — with a great "
+        "deal of attention to keeping every byte on this machine.</div>"
         '<div style="margin-top:18px;padding:14px 16px;'
         "background:#D1FAE5;border:1px solid #A7F3D0;border-radius:10px;"
         'display:flex;align-items:center;gap:12px;">'
@@ -626,7 +686,7 @@ def _build_settings_about_panel():
             .props("flat color=orange-9")
         ui.button("Credits", icon="favorite",
                   on_click=lambda: ui.notify(
-                      "Anthropic Claude, Gemma 4 team, Apache 2.0 OSS",
+                      "Anthropic Claude, Microsoft Phi, Alibaba Qwen, Apache 2.0 OSS",
                       position="bottom",
                   )) \
             .props("flat color=stone-7")

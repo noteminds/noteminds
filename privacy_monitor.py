@@ -81,16 +81,33 @@ def reset():
 
 # ── Formatted report ──────────────────────────────────────────────────────────
 
-COMPONENT_TABLE = """
-| Component | Model | Runs on | Size |
-|---|---|---|---|
-| 🧠 Language model | Gemma 4 E4B INT4 | Local GPU | ~2.5 GB VRAM |
-| 🔍 Embeddings | all-MiniLM-L6-v2 | Local CPU | 80 MB |
-| 🎙 Speech-to-text | Whisper base | Local CPU | 74 MB |
-| 🔊 Text-to-speech | Kokoro (af_heart) | Local CPU | 82 MB |
-| 🗄 Vector database | ChromaDB | Local disk | — |
-| 📁 Note storage | JSON + ChromaDB | Local disk | — |
-"""
+def _component_table() -> str:
+    """Build the component table dynamically using the active model name.
+
+    Resolved at call time (not import time) so a model swap in Settings
+    becomes visible in the next privacy report without a restart of this
+    module's importers."""
+    try:
+        import config
+        m = config.get_active_model()
+        llm_name = m["display_name"]
+        llm_vram = f"~{m.get('vram_gb_min', 4)} GB VRAM"
+    except Exception:
+        llm_name = "Local LLM"
+        llm_vram = "—"
+    return (
+        "| Component | Model | Runs on | Size |\n"
+        "|---|---|---|---|\n"
+        f"| 🧠 Language model | {llm_name} Q4_K_M | Local GPU | {llm_vram} |\n"
+        "| 🔍 Embeddings | all-MiniLM-L6-v2 | Local CPU | 80 MB |\n"
+        "| 🎙 Speech-to-text | Whisper base | Local CPU | 74 MB |\n"
+        "| 🔊 Text-to-speech | Kokoro (af_heart) | Local CPU | 82 MB |\n"
+        "| 🗄 Vector database | ChromaDB | Local disk | — |\n"
+        "| 📁 Note storage | JSON + ChromaDB | Local disk | — |\n"
+    )
+
+# Back-compat: callers that read the constant get the current snapshot.
+COMPONENT_TABLE = _component_table()
 
 
 def format_report(stats: dict) -> str:
@@ -103,7 +120,7 @@ def format_report(stats: dict) -> str:
         "---",
         "### Local processing summary",
         "",
-        f"- 🧠 **{stats.get('local_inference_calls', 0)}** Gemma 4 inference calls",
+        f"- 🧠 **{stats.get('local_inference_calls', 0)}** local LLM inference calls",
         f"- 📝 **{stats.get('notes_processed', 0)}** notes processed",
         f"- 🖼 **{stats.get('images_processed', 0)}** images analyzed",
         f"- 🎙 **{stats.get('audio_transcribed_sec', 0):.0f}s** of audio transcribed",

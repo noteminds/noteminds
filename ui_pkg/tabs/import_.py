@@ -55,7 +55,7 @@ def build_import_tab():
 
     Each uploaded file is split on blank-line boundaries; every chunk runs
     through the full pipeline:
-      - Gemma 4 categorizes + prioritizes + extracts tasks/people/dates
+      - Mnemo categorizes + prioritizes + extracts tasks/people/dates
       - vector_store stores the structured note
       - schedule_manager auto-creates calendar events for time-sensitive notes
       - function_calling.create_task adds extracted action items to tasks.json
@@ -73,7 +73,7 @@ def build_import_tab():
             ui.html(
                 '<div class="nm-page-head__title">Import notes</div>'
                 '<div class="nm-page-head__sub">Drop one or more <code>.txt</code> '
-                "files. Each blank-line-separated chunk becomes a note; Gemma 4 "
+                "files. Each blank-line-separated chunk becomes a note; Mnemo "
                 "categorizes it, extracts tasks &amp; dates, and routes everything "
                 "into Notes, Tasks, and Schedule automatically.</div>"
             )

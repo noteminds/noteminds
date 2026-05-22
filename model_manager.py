@@ -1,14 +1,16 @@
 """
-Gemma 4 model loading and inference via llama-cpp-python.
+Local LLM loading and inference via llama-cpp-python.
 
-Uses GGUF quantization (Q4_K_M by default) — stable on Windows, fast on consumer
-GPUs, full VRAM offload via n_gpu_layers. Replaces the transformers + bitsandbytes
-path which has known mmap/segfault issues on Windows + Laptop GPUs.
+The concrete model is selected at runtime from `config.MODEL_REGISTRY`
+(user preference in ~/.noteminds/preferences.json, default = Phi-3.5-mini).
+Uses GGUF Q4_K_M quantization — stable on Windows, fast on consumer GPUs,
+full VRAM offload via n_gpu_layers. Replaces transformers + bitsandbytes
+which has known mmap/segfault issues on Windows + Laptop GPUs.
 
-If an mmproj-Gemma-4-E2B-Vision GGUF file is present in ./models/, multimodal
-vision is enabled (photo → structured text). Otherwise the build is text-only.
+If the active model declares an `mmproj_filename` and the corresponding GGUF
+exists in ./models/, multimodal vision is enabled. Otherwise text-only.
 
-Public API (unchanged from previous transformers-based implementation):
+Public API:
     load()
     generate(messages, tools=None, images=None, max_new_tokens=None) -> str
     parse_tool_call(raw) -> dict | None
@@ -35,18 +37,33 @@ _llm_lock = threading.Lock()
 
 # ── Configuration ─────────────────────────────────────────────────────────────
 
-# Main GGUF model path. Override via env var.
+# Resolve the active model once at import. Settings UI persists changes to
+# ~/.noteminds/preferences.json and requires a process restart for them to take
+# effect — load() reads this snapshot, not the file, to avoid mid-run swaps.
+_ACTIVE = config.get_active_model()
+
+def _model_path(filename: Optional[str]) -> Optional[str]:
+    if not filename:
+        return None
+    return str(Path(config.BASE_DIR) / "models" / filename)
+
+# Main GGUF model path. Env var still overrides for power users / CI.
 GGUF_PATH = os.environ.get(
     "NOTEMINDS_GGUF_PATH",
-    str(Path(config.BASE_DIR) / "models" / "gemma-4-E2B-it-Q4_K_M.gguf"),
+    _model_path(_ACTIVE["gguf_filename"]),
 )
-# Multimodal projector (vision adapter). Optional — if missing, vision degrades
-# to a friendly "vision unavailable" message.
+# Multimodal projector (vision adapter). Optional — only set if the active
+# model declares one. If missing at runtime, vision degrades to a friendly
+# "vision unavailable" message.
 MMPROJ_PATH = os.environ.get(
     "NOTEMINDS_MMPROJ_PATH",
-    str(Path(config.BASE_DIR) / "models" / "mmproj-gemma-4-E2B-it.gguf"),
+    _model_path(_ACTIVE["mmproj_filename"]) or "",
 )
-N_CTX = int(os.environ.get("NOTEMINDS_N_CTX", "8192"))
+# Active chat template family ("chatml" for Phi-3.5 / Qwen2.5; legacy "gemma"
+# preserved in registry if ever re-added). Env override for experimentation.
+CHAT_FORMAT = os.environ.get("NOTEMINDS_CHAT_FORMAT", _ACTIVE["chat_format"])
+
+N_CTX = int(os.environ.get("NOTEMINDS_N_CTX", str(_ACTIVE.get("context_size", 8192))))
 N_GPU_LAYERS = int(os.environ.get("NOTEMINDS_N_GPU_LAYERS", "-1"))  # -1 = all on GPU
 # Performance toggles. flash_attn: ~10-25% faster generation on Ampere+,
 # bit-identical output. KV-cache q8_0: ~50% less KV memory, negligible quality
@@ -66,25 +83,28 @@ _chat_handler = None  # type: ignore  # multimodal vision handler if mmproj load
 def _try_load_vision_handler():
     """Attempt to load a chat handler that supports image input.
 
-    llama-cpp-python ships several Gemma-compatible vision handlers. We try in
-    order, falling back gracefully if none are available or if the mmproj file
-    is missing. Returns the handler instance or None.
+    Models in our shipping registry (Phi-3.5-mini, Qwen2.5-3B) are text-only —
+    `mmproj_filename` is None and this function short-circuits to text-only
+    mode. The handler dispatch below is preserved for future vision models
+    (e.g. Phi-3.5-vision, Qwen2-VL) added to MODEL_REGISTRY.
     """
+    if not MMPROJ_PATH:
+        # No mmproj declared by the active model — text-only by design.
+        return None
+
     mmproj = Path(MMPROJ_PATH)
     if not mmproj.exists():
         print(f"Vision: mmproj not found at {mmproj} — text-only mode.")
-        print("        To enable vision, download a Gemma 4 vision projector "
-              "to ./models/")
+        print("        To enable vision, download the projector for the "
+              "active model to ./models/")
         return None
 
     from llama_cpp import llama_chat_format
 
-    # Try Gemma-family handlers in preference order.
-    # Gemma 4 uses the same SigLIP-style projector as Gemma 3, so the Gemma3
-    # handler is the closest available match in current llama-cpp-python.
+    # Try common SigLIP/CLIP-style handlers in preference order. Add
+    # model-specific handlers here as new vision models are introduced.
     candidates = [
-        "Gemma3ChatHandler",      # Gemma 3 / Gemma 4 native handler if present
-        "Llava15ChatHandler",     # Generic SigLIP-like fallback
+        "Llava15ChatHandler",     # Generic SigLIP-like fallback (broad compat)
     ]
     for name in candidates:
         cls = getattr(llama_chat_format, name, None)
@@ -118,11 +138,14 @@ def load():
 
     gguf = Path(GGUF_PATH)
     if not gguf.exists():
+        repo = _ACTIVE["gguf_repo"]
+        fname = _ACTIVE["gguf_filename"]
         raise FileNotFoundError(
             f"GGUF model not found at {gguf}\n"
+            f"Active model: {_ACTIVE['display_name']} ({_ACTIVE['id']})\n"
             "Download it with:\n"
-            f"  hf download unsloth/gemma-4-E2B-it-GGUF "
-            f"gemma-4-E2B-it-Q4_K_M.gguf --local-dir .\\models"
+            f"  hf download {repo} {fname} --local-dir .\\models\n"
+            "Or change the active model in Settings → Diagnostics → Model."
         )
 
     print(f"Loading {gguf.name} via llama.cpp ...")
@@ -139,7 +162,7 @@ def load():
         verbose=False,
         # When a chat_handler is provided, it overrides chat_format.
         chat_handler=_chat_handler,
-        chat_format=None if _chat_handler else "gemma",
+        chat_format=None if _chat_handler else CHAT_FORMAT,
     )
     if FLASH_ATTN:
         llama_kwargs["flash_attn"] = True

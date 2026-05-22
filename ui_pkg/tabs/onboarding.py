@@ -62,8 +62,8 @@ def maybe_show_onboarding():
     state = {"step": 0}
     STEPS = [
         ("Meet Mnemo",
-         "Your local AI assistant for notes, tasks, and study. Powered by "
-         "Gemma 4 E2B, running entirely on your GPU."),
+         "Your local AI assistant for notes, tasks, and study. "
+         "Runs entirely on your GPU — your notes never leave the machine."),
         ("Three things to try",
          "Mnemo is built around three loops. Pick whichever fits the moment "
          "— they all reinforce each other."),
@@ -135,7 +135,7 @@ def maybe_show_onboarding():
             ("chat", "Ask Mnemo",
              'Try "what\'s on my schedule?" or "summarise the Q3 roadmap".'),
             ("post_add", "Capture a note",
-             "Paste any thought in Add Note. Gemma 4 categorises and tags it."),
+             "Paste any thought in Add Note. Mnemo categorises and tags it."),
             ("school", "Quiz yourself",
              "Study → pick a topic from your notes, get active recall + "
              "SM-2 spacing."),

@@ -1,0 +1,29 @@
+feat(model): swap default model Gemma 4 -> Phi-3.5-mini + MODEL_REGISTRY
+
+Closes Blocker #1 (Gemma 4 is gated on HF and cannot be shipped in a paid
+product). Phi-3.5-mini-instruct is ungated, MIT-licensed via bartowski
+GGUF mirror, and uses ChatML which llama-cpp-python handles natively.
+
+Changes:
+- config.py: add MODEL_REGISTRY (Phi-3.5-mini default + Qwen2.5-3B option),
+  DEFAULT_MODEL_ID, get_active_model_id / set_active_model_id helpers that
+  persist user choice to ~/.noteminds/preferences.json (outside the repo,
+  survives reinstalls).
+- model_manager.py: GGUF_PATH, MMPROJ_PATH, CHAT_FORMAT, N_CTX all derive
+  from active model. Error message points users to the correct repo and to
+  the Settings UI. Vision handler short-circuits to text-only when the
+  active model declares no mmproj (true for both shipping models).
+- ui_pkg/tabs/settings.py: new Model card in Diagnostics with a dropdown,
+  description hint, and Apply button. Restart-required notice on save.
+  Local model row in diagnostics table now shows display_name.
+- privacy_monitor.py: COMPONENT_TABLE built dynamically so the privacy
+  report always reflects the active model.
+- User-facing UI strings (chat welcome meta, onboarding, Add Note, Import,
+  Study, Graph, Photo, About credits) updated to neutral wording or
+  dynamic display_name. Internal comments and docstrings still mention
+  Gemma -- separate cleanup pass.
+
+Not in this commit (deferred):
+- GGUF download flow (Blocker #2 / first-run installer).
+- Function calling regression test on Phi (requires model file on disk).
+- Comment/docstring sweep for Gemma references in non-user-facing code.

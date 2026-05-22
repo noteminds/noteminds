@@ -55,7 +55,7 @@ def build_add_note_tab():
 
     Wires the existing note_pipeline.process_note + vector_store.add_note /
     delete_note. Sticky bottom Process bar; results prepend (latest first);
-    inline pulse-dot "Categorising with Gemma 4…" (never ui.notify ongoing)."""
+    inline pulse-dot "Categorising…" (never ui.notify ongoing)."""
     proc_state = {"busy": False}
 
     # ── PageHead ──
@@ -63,7 +63,7 @@ def build_add_note_tab():
         with ui.element("div").classes("nm-page-head__text"):
             ui.html(
                 '<div class="nm-page-head__title">Add a note</div>'
-                '<div class="nm-page-head__sub">Paste raw text. Gemma 4 will '
+                '<div class="nm-page-head__sub">Paste raw text. Mnemo will '
                 'categorize, prioritize, extract people and dates, and store it '
                 'in ChromaDB for semantic search.</div>'
             )
@@ -130,7 +130,7 @@ def build_add_note_tab():
         busy_indicator = ui.html(
             '<span style="align-self:center;color:var(--nm-text-3);font-size:12px;'
             'margin-right:8px;display:flex;align-items:center;gap:6px;">'
-            '<span class="nm-pulse-dot"></span> Categorising with Gemma 4…'
+            '<span class="nm-pulse-dot"></span> Categorising…'
             '</span>'
         )
         busy_indicator.style("display: none;")

@@ -63,7 +63,14 @@ WELCOME_TEXT = (
     "Everything runs locally on your GPU. Nothing leaves the machine."
 )
 
-WELCOME_META = "model: Gemma 4 E2B  ·  ~3 GB VRAM  ·  100% local"
+def _welcome_meta() -> str:
+    try:
+        m = config.get_active_model()
+        return f"model: {m['display_name']}  ·  ~{m.get('vram_gb_min', 4)} GB VRAM  ·  100% local"
+    except Exception:
+        return "100% local"
+
+WELCOME_META = _welcome_meta()
 
 
 def _load_chat_history() -> list:
@@ -148,8 +155,8 @@ def build_chat_tab():
         with ui.element("div").classes("nm-page-head__text"):
             ui.html(
                 '<div class="nm-page-head__title">Mnemo</div>'
-                '<div class="nm-page-head__sub">Powered by Gemma 4 E2B running '
-                'entirely on your local GPU. No internet, no API key.</div>'
+                f'<div class="nm-page-head__sub">Powered by {_html_escape(config.get_active_model()["display_name"])} '
+                'running entirely on your local GPU. No internet, no API key.</div>'
             )
         with ui.element("div").classes("nm-page-head__actions"):
             ui.html(

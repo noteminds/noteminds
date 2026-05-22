@@ -357,7 +357,7 @@ def build_photo_tab():
         after_body.set_content(
             '<div style="color:var(--nm-text-3);font-size:13px;'
             'display:flex;align-items:center;gap:6px;">'
-            '<span class="nm-pulse-dot"></span> Analysing with Gemma 4 vision…'
+            '<span class="nm-pulse-dot"></span> Analysing image…'
             "</div>"
         )
         from datetime import datetime as _dt

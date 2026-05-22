@@ -212,7 +212,7 @@ def _build_quiz_panel(quiz_engine):
                       position="bottom")
             return
         quiz_area.clear()
-        loading_label.text = "Generating questions with Gemma 4…"
+        loading_label.text = "Generating questions…"
         loading_label.style("display:block;")
 
         res = await asyncio.to_thread(
@@ -323,7 +323,7 @@ def _render_question(area, session, quiz_engine):
                     return
                 qstate["busy"] = True
                 submit_btn.props("disable")
-                grading_label.text = "Grading with Gemma 4…"
+                grading_label.text = "Grading…"
                 try:
                     result = await asyncio.to_thread(
                         quiz_engine.evaluate_answer, q, ans, _shared.model_generate
@@ -568,7 +568,7 @@ def _build_plan_panel():
         )
 
     async def go():
-        plan_status.text = "Generating plan with Gemma 4…"
+        plan_status.text = "Generating plan…"
         plan_card.classes(add="nm-hidden")
         try:
             weak = await asyncio.to_thread(
