@@ -90,6 +90,9 @@ def main_page():
                 else:
                     btn.classes(remove="is-active")
 
+        # Expose so the onboarding CTAs and Settings → About can switch tabs.
+        _state._activate_tab = _activate
+
         def _sidebar_item(label: str, icon: str, tab_name: str,
                           count: Optional[int] = None):
             """Use ui.button but force the inactive color via Quasar props,

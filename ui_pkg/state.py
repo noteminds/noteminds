@@ -50,6 +50,11 @@ _GRAPH_RERENDER_HOOK = None
 _graph_click_state: dict = {"last_id": None, "version": 0}
 _voice_command_state: dict = {"transcript": "", "command": "", "version": 0}
 
+# Set by app.py once the sidebar is built. Lets the onboarding CTAs and the
+# Settings "Re-show welcome tour" button switch tabs without holding a
+# reference to the local `tabs` element.
+_activate_tab = None
+
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
 

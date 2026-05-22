@@ -691,5 +691,13 @@ def _build_settings_about_panel():
                   )) \
             .props("flat color=stone-7")
 
+        def _reshow_tour():
+            from ui_pkg.tabs.onboarding import maybe_show_onboarding
+            maybe_show_onboarding(force=True)
+
+        ui.button("Re-show welcome tour", icon="restart_alt",
+                  on_click=_reshow_tour) \
+            .props("flat color=stone-7")
+
 
 # ── Tab: Study (Quiz + Flashcards minimum) ───────────────────────────────────
