@@ -233,11 +233,19 @@ def build_chat_tab():
         # Re-enter the chat_area slot so this works from background tasks too
         # (asyncio.create_task spawns a task with an empty slot stack, which
         # makes the bare ui.run_javascript call fail to find its client).
-        with chat_area:
-            ui.run_javascript(
-                'const el = document.getElementById("nm-chat-area");'
-                ' if (el) el.scrollTop = el.scrollHeight;'
-            )
+        #
+        # Swallow RuntimeError for dead clients: if the user closed the tab
+        # mid-response, chat_area's slot/client may already be gone. That's
+        # an expected UX flow, not a real error — there's nothing to scroll.
+        try:
+            with chat_area:
+                ui.run_javascript(
+                    'const el = document.getElementById("nm-chat-area");'
+                    ' if (el) el.scrollTop = el.scrollHeight;'
+                )
+        except RuntimeError:
+            # Client/slot was deleted while we were generating; ignore.
+            return
 
     def _set_thinking(on: bool):
         thinking.style(f"display: {'flex' if on else 'none'};")
