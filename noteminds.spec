@@ -39,19 +39,18 @@ hiddenimports = []
 # collect_all returns (datas, binaries, hiddenimports) for everything PyInstaller
 # can find on disk for that package — the simplest way to handle libraries like
 # llama_cpp (native DLLs) and chromadb (a forest of optional adapters).
+# Only call collect_all on packages with real surprises (native DLLs,
+# dynamic plugin loading, runtime data files). For everything else,
+# PyInstaller's standard import analysis is enough and pulls in only
+# what's reachable from app.py.
 for pkg in (
-    "llama_cpp",
-    "chromadb",
+    "llama_cpp",         # bundles llama.dll + ggml-cuda*.dll
+    "chromadb",          # rust bindings + adapters discovered via importlib
     "sentence_transformers",
-    "transformers",
-    "tokenizers",
-    "huggingface_hub",
-    "nicegui",
-    "whisper",
-    "faster_whisper",
-    "kokoro",
-    "soundfile",
-    "imageio_ffmpeg",
+    "huggingface_hub",   # CLI submodules discovered via dynamic dispatch
+    "nicegui",           # static assets bundled as package data
+    "soundfile",         # libsndfile DLL
+    "imageio_ffmpeg",    # ffmpeg.exe shipped as package data
 ):
     try:
         d, b, h = collect_all(pkg)
@@ -98,7 +97,25 @@ a = Analysis(
         "tkinter",
         "matplotlib.tests",
         "numpy.tests",
-        "bitsandbytes",  # transformers optional dep, ~400 MB CUDA DLLs we never load
+        # ~400 MB CUDA DLLs we never load (we use llama.cpp, not bnb).
+        "bitsandbytes",
+        # Alternative ML backends transformers can use — we run torch only.
+        "tensorflow", "tensorflow_text", "tf_keras", "keras",
+        "jax", "jaxlib", "flax",
+        # Alternative UI library — we use NiceGUI.
+        "gradio", "gradio_client",
+        # Not imported by any first-party module. transformers/
+        # sentence_transformers use them only in pipelines/utilities
+        # we don't invoke.
+        # NOTE: sympy CANNOT be excluded — torch.utils._sympy.functions
+        # imports it eagerly. Crash on startup. Stays in.
+        "pandas",
+        # Tempting but risky — leaving in for the first trimmed build,
+        # revisit only if other size targets fall short:
+        #   spacy (~77M) + blis (~22M) — pulled by kokoro→misaki
+        #   babel (~31M) — pulled transitively, unclear by what
+        #   numba/llvmlite (~100M) — librosa/whisper audio path
+        #   onnxruntime (~33M) — chromadb's optional default embedder
     ],
     win_no_prefer_redirects=False,
     win_private_assemblies=False,
