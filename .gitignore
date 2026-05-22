@@ -1,0 +1,80 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+
+# Local data files (user-specific, not part of the project)
+chroma_db/
+srs_cards.json
+tasks.json
+contacts.json
+schedule.json
+quiz_log.json
+privacy_log.json
+anki_export.txt
+chat_history.json
+goals.json
+graph.json
+edges.json
+user_memory.json
+~/.noteminds/
+
+# Claude Code workspace config — agent-local, not source
+.claude/
+
+# Model weights (downloaded on first run, not committed)
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.gguf
+models/
+model_cache/
+model_offload/
+
+# HuggingFace cache (usually in ~/.cache/huggingface)
+.cache/
+
+# Gradio temp files
+gradio_cached_examples/
+flagged/
+/tmp/
+
+# Audio temp files from TTS
+*.wav
+*.mp3
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Secrets / credentials (never commit these)
+.env
+*.key
+*.pem
+secrets.json

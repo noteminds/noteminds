@@ -1,0 +1,1259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NoteMinds — brand system</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The brand sheet itself uses Google Fonts so jurors see the rendered system.
+     For the NoteMinds APP, self-host both families — install snippet inline below. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #F5F4ED;
+    --bg-2: #FAF8F1;
+    --paper: #FFFFFF;
+    --ink: #3D3929;
+    --ink-2: #6E6855;
+    --ink-3: #857F70;
+    --ink-4: #B5AE9C;
+    --border: #ECEAE0;
+    --border-2: #E0DCCC;
+    --coral: #C96442;
+    --coral-deep: #A04D31;
+    --coral-soft: rgba(201,100,66,0.10);
+    --cream: #FDFCF6;
+    --success: #15803D;
+    --success-bg: #DCFCE7;
+    --display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--display);
+    font-feature-settings: "ss01", "ss02";
+    letter-spacing: -0.011em;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+
+  .page { max-width: 1120px; margin: 0 auto; padding: 56px 40px 80px; }
+
+  /* Name toggle */
+  .name-toggle { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--bg-2); border: 1px solid var(--border); }
+  .nt { border: 0; background: transparent; padding: 6px 14px; border-radius: 999px; font-family: var(--display); font-size: 12px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink-3); cursor: pointer; transition: all 160ms ease; }
+  .nt:hover { color: var(--ink); }
+  .nt.is-active { background: var(--coral); color: var(--cream); box-shadow: 0 1px 2px rgba(201,100,66,0.25); }
+
+  /* Naming recommendation banner */
+  .naming-rec { background: var(--paper); border: 1px solid var(--coral-soft); border-left: 3px solid var(--coral); border-radius: 12px; padding: 14px 18px; margin-bottom: 40px; }
+  .naming-rec__head { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--coral); font-family: var(--mono); letter-spacing: 0.04em; text-transform: uppercase; }
+  .naming-rec__head .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--coral); }
+  .naming-rec__head strong { font-family: var(--display); font-weight: 700; letter-spacing: 0.06em; }
+  .naming-rec__body { color: var(--ink-2); font-size: 13.5px; line-height: 1.55; margin-top: 6px; }
+  .naming-rec__body em { font-style: normal; color: var(--coral); font-weight: 600; }
+  .doc-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 24px; border-bottom: 1px solid var(--border); margin-bottom: 48px; }
+  .doc-head .doc-id { font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.04em; text-transform: uppercase; }
+  .doc-head h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+  .doc-head .spacer { flex: 1; }
+  .doc-head .meta { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+
+  /* Section */
+  section { margin-bottom: 72px; }
+  .sec-head { display: flex; align-items: flex-end; gap: 24px; margin-bottom: 28px; }
+  .sec-head .label { font-family: var(--mono); font-size: 11px; color: var(--coral); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+  .sec-head h2 { font-size: 28px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; max-width: 680px; }
+  .sec-head .sub { color: var(--ink-3); font-size: 14px; max-width: 480px; margin-left: auto; line-height: 1.5; }
+
+  /* Hero */
+  .hero {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 48px;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 48px;
+    align-items: center;
+    margin-bottom: 32px;
+    box-shadow: 0 1px 2px rgba(61,57,41,0.03);
+  }
+  .hero .mark-stage {
+    aspect-ratio: 1;
+    background: var(--coral);
+    border-radius: 28px;
+    display: grid;
+    place-items: center;
+    color: var(--cream);
+    box-shadow: 0 12px 32px rgba(201,100,66,0.18);
+  }
+  .hero .hero-text .ovr { font-family: var(--mono); font-size: 11px; color: var(--coral); letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500; }
+  .hero .hero-text h3 { font-size: 56px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; margin: 8px 0 16px; }
+  .hero .hero-text .desc { color: var(--ink-2); font-size: 16px; line-height: 1.55; max-width: 460px; }
+  .hero .meta-row { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+  .meta-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: var(--bg-2); border: 1px solid var(--border); font-size: 12px; color: var(--ink-2); font-family: var(--mono); }
+  .meta-pill .swatch { width: 10px; height: 10px; border-radius: 2px; }
+
+  /* Logo gallery */
+  .logo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .logo-card {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 200ms ease;
+    position: relative;
+  }
+  .logo-card:hover { border-color: var(--coral); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(61,57,41,0.06); }
+  .logo-card.is-active { border-color: var(--coral); background: var(--cream); box-shadow: 0 8px 20px rgba(201,100,66,0.12); }
+  .logo-card.is-active::after {
+    content: "Selected";
+    position: absolute; top: -8px; right: 12px;
+    background: var(--coral); color: white;
+    font-size: 10px; padding: 3px 8px;
+    border-radius: 999px;
+    font-family: var(--mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .logo-card .mark-mini {
+    aspect-ratio: 1;
+    background: var(--coral);
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    color: var(--cream);
+    margin-bottom: 14px;
+  }
+  .logo-card .num { font-family: var(--mono); font-size: 10px; color: var(--ink-3); letter-spacing: 0.06em; }
+  .logo-card .name { font-weight: 600; margin-top: 4px; font-size: 14px; letter-spacing: -0.01em; }
+  .logo-card .note { font-size: 11px; color: var(--ink-3); margin-top: 4px; line-height: 1.4; }
+
+  /* Backgrounds row */
+  .bg-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .bg-tile {
+    aspect-ratio: 1.25 / 1;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .bg-tile .label { position: absolute; bottom: 12px; left: 14px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .bg-tile.on-coral { background: var(--coral); color: var(--cream); }
+  .bg-tile.on-cream { background: var(--cream); color: var(--coral); border: 1px solid var(--border); }
+  .bg-tile.on-ink { background: #2A261C; color: var(--cream); }
+  .bg-tile.on-bg { background: var(--bg); border: 1px solid var(--border); color: var(--coral); }
+  .bg-tile.on-cream .label, .bg-tile.on-bg .label { color: var(--ink-3); }
+  .bg-tile.on-coral .label, .bg-tile.on-ink .label { color: rgba(253,252,246,0.6); }
+
+  /* Construction */
+  .construct {
+    background: var(--paper); border: 1px solid var(--border); border-radius: 16px;
+    padding: 32px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center;
+  }
+  .construct .grid-view { display: grid; place-items: center; }
+  .construct .grid-view svg { display: block; }
+  .construct .specs { font-size: 13px; color: var(--ink-2); line-height: 1.7; }
+  .construct .specs h4 { font-size: 11px; font-family: var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; font-weight: 600; }
+  .construct .specs .spec-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+  .construct .specs .spec-row .k { color: var(--ink-3); }
+  .construct .specs .spec-row .v { font-family: var(--mono); color: var(--ink); font-size: 12px; }
+
+  /* Lockup variants */
+  .lockup-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .lockup {
+    background: var(--paper); border: 1px solid var(--border); border-radius: 16px;
+    padding: 32px; display: grid; place-items: center; min-height: 160px;
+  }
+  .lockup.horizontal { }
+  .lockup .horizontal-content { display: flex; align-items: center; gap: 14px; }
+  .lockup .horizontal-content .mark-30 { width: 44px; height: 44px; border-radius: 10px; background: var(--coral); display: grid; place-items: center; color: var(--cream); }
+  .lockup .horizontal-content .wm { font-size: 22px; font-weight: 700; letter-spacing: -0.025em; color: var(--ink); }
+  .lockup .horizontal-content .wm .light { color: var(--ink-3); font-weight: 500; }
+  .lockup.stacked .stacked-content { text-align: center; }
+  .lockup.stacked .mark-60 { width: 72px; height: 72px; border-radius: 16px; background: var(--coral); margin: 0 auto 12px; display: grid; place-items: center; color: var(--cream); }
+  .lockup.stacked .wm-stacked { font-size: 18px; font-weight: 700; letter-spacing: -0.025em; }
+  .lockup.stacked .tag { font-size: 11px; color: var(--ink-3); font-family: var(--mono); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 4px; }
+  .lockup.tiny .tiny-content { display: flex; align-items: center; gap: 8px; }
+  .lockup.tiny .mark-tiny { width: 22px; height: 22px; border-radius: 6px; background: var(--coral); display: grid; place-items: center; color: var(--cream); }
+  .lockup.tiny .wm-tiny { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; }
+  .lockup .lk-label { position: absolute; bottom: 12px; left: 16px; font-family: var(--mono); font-size: 10px; color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; }
+  .lockup { position: relative; }
+
+  /* In-context (Mnemo avatar) */
+  .in-context { background: var(--paper); border: 1px solid var(--border); border-radius: 16px; padding: 28px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; align-items: stretch; }
+  .chat-mock { background: var(--bg-2); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px; min-height: 240px; }
+  .chat-msg { display: flex; gap: 10px; align-items: flex-start; }
+  .chat-msg .avatar { width: 28px; height: 28px; border-radius: 7px; background: var(--coral); color: var(--cream); display: grid; place-items: center; flex-shrink: 0; }
+  .chat-msg .bubble { background: var(--paper); padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); font-size: 13.5px; line-height: 1.55; max-width: 80%; }
+  .chat-msg.user { justify-content: flex-end; }
+  .chat-msg.user .bubble { background: var(--coral); color: var(--cream); border-color: transparent; }
+  .favicon-stage { display: grid; place-items: center; }
+  .favicon-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 100%; }
+  .favicon-cell { text-align: center; }
+  .favicon-cell .mark-fc { background: var(--coral); border-radius: 6px; color: var(--cream); margin: 0 auto 6px; display: grid; place-items: center; }
+  .favicon-cell .sz { font-family: var(--mono); font-size: 10px; color: var(--ink-3); }
+
+  /* Colors */
+  .color-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .swatch-card { background: var(--paper); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .swatch-card .chip { aspect-ratio: 1.2 / 1; }
+  .swatch-card .meta { padding: 10px 12px; }
+  .swatch-card .meta .name { font-size: 12px; font-weight: 600; }
+  .swatch-card .meta .hex { font-family: var(--mono); font-size: 10px; color: var(--ink-3); margin-top: 2px; }
+
+  /* Type system */
+  .type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .type-card { background: var(--paper); border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
+  .type-card .role { font-family: var(--mono); font-size: 10px; color: var(--coral); letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; }
+  .type-card .family { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; margin: 4px 0 4px; }
+  .type-card .designer { font-size: 12px; color: var(--ink-3); margin-bottom: 20px; }
+  .type-card .specimen-aa { font-size: 96px; font-weight: 800; line-height: 1; letter-spacing: -0.05em; margin: 16px 0; color: var(--ink); }
+  .type-card.mono .specimen-aa { font-family: var(--mono); font-weight: 500; font-size: 88px; letter-spacing: -0.04em; }
+  .type-card .weights { display: flex; flex-direction: column; gap: 4px; font-size: 16px; }
+  .type-card .weights .w { display: flex; justify-content: space-between; padding: 4px 0; border-top: 1px dashed var(--border); }
+  .type-card .weights .w .tag { font-family: var(--mono); font-size: 11px; color: var(--ink-3); align-self: center; }
+  .type-card.mono .weights .w { font-family: var(--mono); }
+
+  /* Type scale */
+  .scale { background: var(--paper); border: 1px solid var(--border); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+  .scale-row { display: grid; grid-template-columns: 92px 1fr 180px; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .scale-row:last-child { border-bottom: 0; }
+  .scale-row .name { font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.04em; text-transform: uppercase; }
+  .scale-row .specimen { color: var(--ink); }
+  .scale-row .meta { font-family: var(--mono); font-size: 11px; color: var(--ink-3); text-align: right; }
+
+  /* Offline-install snippet */
+  .install { background: #2A261C; color: #E0DCCC; border-radius: 16px; padding: 24px; font-family: var(--mono); font-size: 12.5px; line-height: 1.7; }
+  .install .comment { color: #857F70; }
+  .install .cmd { color: #F5F4ED; }
+  .install .accent { color: #E89478; }
+  .install h4 { font-family: var(--display); font-size: 11px; color: #E89478; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; margin: 0 0 12px; }
+
+  /* Voice + tone */
+  .tone-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .tone-card { background: var(--paper); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+  .tone-card.do { border-left: 3px solid var(--success); }
+  .tone-card.dont { border-left: 3px solid #B91C1C; }
+  .tone-card .head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .tone-card .head .icon { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; color: white; }
+  .tone-card.do .head .icon { background: var(--success); }
+  .tone-card.dont .head .icon { background: #B91C1C; }
+  .tone-card .head .label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: var(--ink-3); }
+  .tone-card .ex { padding: 10px 14px; background: var(--bg-2); border-radius: 8px; margin-top: 8px; font-size: 13.5px; line-height: 1.55; }
+  .tone-card .ex .src { font-family: var(--mono); font-size: 10px; color: var(--ink-3); letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 4px; }
+
+  /* Don't grid */
+  .dont-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .dont-card { background: var(--paper); border: 1px solid var(--border); border-radius: 16px; padding: 18px; position: relative; }
+  .dont-card .preview { aspect-ratio: 1.4 / 1; border-radius: 10px; display: grid; place-items: center; margin-bottom: 12px; position: relative; overflow: hidden; }
+  .dont-card .ban { position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; background: #B91C1C; color: white; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+  .dont-card .why { font-size: 12px; color: var(--ink-3); line-height: 1.5; }
+  .dont-card .why strong { color: var(--ink); font-weight: 600; }
+
+  /* Footer */
+  .doc-foot { margin-top: 80px; padding-top: 32px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; color: var(--ink-3); font-size: 12px; font-family: var(--mono); letter-spacing: 0.02em; }
+
+  @media (max-width: 880px) {
+    .page { padding: 32px 20px; }
+    .hero { grid-template-columns: 1fr; padding: 28px; }
+    .hero .mark-stage { width: 180px; }
+    .logo-grid, .bg-row, .lockup-row, .dont-grid, .color-grid { grid-template-columns: repeat(2, 1fr); }
+    .construct, .in-context, .type-grid, .tone-row { grid-template-columns: 1fr; }
+    .sec-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .sec-head .sub { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- DOC HEAD -->
+  <div class="doc-head">
+    <div>
+      <div class="doc-id">Brand system · v1</div>
+      <h1 id="doc-h1">NoteMinds</h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="name-toggle" role="tablist" aria-label="Brand name">
+      <button class="nt is-active" data-name="NoteMinds" aria-pressed="true">NoteMinds</button>
+      <button class="nt" data-name="Mnemo" aria-pressed="false">Mnemo</button>
+    </div>
+  </div>
+  <div class="naming-rec" id="naming-rec">
+    <div class="naming-rec__head">
+      <span class="dot"></span>
+      <strong>Naming pivot — under consideration</strong>
+    </div>
+    <div class="naming-rec__body">
+      Toggle the wordmark to see the system under each name. <em>NoteMinds</em> is descriptive but generic and contested as a .com / GitHub handle. <em>Mnemo</em> collapses the product, the agent, and the brand into a single word — pulls its weight in the Kaggle write-up, scales to a one-syllable verb ("I mnemo'd that"), and reuses every mark already designed.
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <section>
+    <div class="hero">
+      <div class="mark-stage" id="hero-mark"></div>
+      <div class="hero-text">
+        <div class="ovr">Wordmark · primary</div>
+        <h3 id="hero-wm">NoteMinds</h3>
+        <div class="desc">Calm, warm, considered. A local AI assistant for notes, tasks, and study — built to feel like a notebook, not a chatbot.</div>
+        <div class="meta-row">
+          <span class="meta-pill"><span class="swatch" style="background:#C96442"></span> #C96442 Coral</span>
+          <span class="meta-pill"><span class="swatch" style="background:#F5F4ED"></span> #F5F4ED Cream</span>
+          <span class="meta-pill"><span class="swatch" style="background:#3D3929"></span> #3D3929 Ink</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOGO GALLERY -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="label">01 · Mark exploration</div>
+        <h2>Five directions. Click one to set it as the primary.</h2>
+      </div>
+      <div class="sub">All five lean on the same three references: an abstract M, a spark for "on-device", and a soft echo of the brain. They share construction so any can become the Mnemo agent avatar without reworking the system.</div>
+    </div>
+    <div class="logo-grid" id="logo-grid"></div>
+  </section>
+
+  <!-- LOGO GALLERY ROUND 2 -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="label">01b · Mnemo · Round 2</div>
+        <h2>Five marks built on the etymology of memory.</h2>
+      </div>
+      <div class="sub">Mnemo from Mnemosyne — the act of remembering, the thread tied around a finger, the echo of a thought returning. Less product-noun, more mind.</div>
+    </div>
+    <div class="logo-grid" id="logo-grid-2"></div>
+  </section>
+
+  <!-- LOGO GALLERY ROUND 3 — feminine / Mnemosyne lineage -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="label">01c · Mnemo · Round 3</div>
+        <h2>Five softer marks. Mnemosyne, mother of the Muses.</h2>
+      </div>
+      <div class="sub">Flowing curves over hard geometry. Laurel, lyre, crescent, bloom, hand. Restrained — feminine in form, not decoration.</div>
+    </div>
+    <div class="logo-grid" id="logo-grid-3"></div>
+  </section>
+
+  <!-- LOGO GALLERY ROUND 4 — harp + remembering devices -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="label">01d · Mnemo · Round 4</div>
+        <h2>Five marks built around the act of remembering.</h2>
+      </div>
+      <div class="sub">A proper harp, an hourglass, a locket, a spiral, a seal. Five physical metaphors for memory — each one tells the brand story in a single image.</div>
+    </div>
+    <div class="logo-grid" id="logo-grid-4"></div>
+  </section>
+
+  <!-- LOGO GALLERY ROUND 5 — hourglass studies -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="label">01e · Hourglass studies</div>
+        <h2>Five hourglasses. Same metaphor, five temperatures.</h2>
+      </div>
+      <div class="sub">The hourglass works as the brand mark when it reads instantly at favicon size. These explore where to take it — geometric, minimal, recursive, kinetic, classical.</div>
+    </div>
+    <div class="logo-grid" id="logo-grid-5"></div>
+  </section>
+
+  <!-- LOGO GALLERY ROUND 6 — feminine hourglass -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="label">01f · Hourglass · feminine</div>
+        <h2>Five softer hourglasses. Lily, ribbon, slim, laurel, heart.</h2>
+      </div>
+      <div class="sub">Same metaphor as #17, drawn with curves over corners. The hourglass dressed for a Kaggle cover — restrained, classical, alive.</div>
+    </div>
+    <div class="logo-grid" id="logo-grid-6"></div>
+  </section>
+
+  <!-- ON BACKGROUNDS -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="label">02 · On backgrounds</div>
+        <h2>The mark holds on every surface we use.</h2>
+      </div>
+      <div class="sub">Primary is coral on cream. Reverse (cream on coral) for accents. Dark ink for editorial. Never recolor outside this set.</div>
+    </div>
+    <div class="bg-row">
+      <div class="bg-tile on-coral" id="bg-coral"><span class="label">Primary · coral</span></div>
+      <div class="bg-tile on-cream" id="bg-cream"><span class="label">Reverse · cream</span></div>
+      <div class="bg-tile on-ink" id="bg-ink"><span class="label">Editorial · ink</span></div>
+      <div class="bg-tile on-bg" id="bg-bg"><span class="label">App · bg</span></div>
+    </div>
+  </section>
+
+  <!-- CONSTRUCTION -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="label">03 · Construction</div>
+        <h2>Built on an 8-unit grid with consistent clear space.</h2>
+      </div>
+      <div class="sub">Clear space equals one quarter of the mark's bounding box on every side. Don't pack content tighter than that.</div>
+    </div>
+    <div class="construct">
+      <div class="grid-view" id="construction-view"></div>
+      <div class="specs">
+        <h4>Construction</h4>
+        <div class="spec-row"><span class="k">Grid base</span><span class="v">8 px units</span></div>
+        <div class="spec-row"><span class="k">Mark canvas</span><span class="v">64 × 64</span></div>
+        <div class="spec-row"><span class="k">Corner radius</span><span class="v">14 px</span></div>
+        <div class="spec-row"><span class="k">Stroke weight</span><span class="v">9 px</span></div>
+        <div class="spec-row"><span class="k">Clear space</span><span class="v">¼ of the canvas</span></div>
+        <div class="spec-row"><span class="k">Min size (digital)</span><span class="v">16 × 16 px</span></div>
+        <div class="spec-row"><span class="k">Min size (print)</span><span class="v">8 mm</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOCKUPS -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="label">04 · Lockups</div>
+        <h2>Three lockups cover every surface.</h2>
+      </div>
+      <div class="sub">Horizontal for the GitHub README hero and slide footers. Stacked for the Kaggle cover. Tiny for headers, favicons, and chat avatars.</div>
+    </div>
+    <div class="lockup-row">
+      <div class="lockup horizontal">
+        <div class="horizontal-content">
+          <div class="mark-30" id="lk-horiz"></div>
+          <div class="wm"><span class="wm-text">NoteMinds</span> <span class="light">/ local AI</span></div>
+        </div>
+        <div class="lk-label">Horizontal</div>
+      </div>
+      <div class="lockup stacked">
+        <div class="stacked-content">
+          <div class="mark-60" id="lk-stacked"></div>
+          <div class="wm-stacked">NoteMinds</div>
+          <div class="tag">Offline by design</div>
+        </div>
+        <div class="lk-label">Stacked</div>
+      </div>
+      <div class="lockup tiny">
+        <div class="tiny-content">
+          <div class="mark-tiny" id="lk-tiny"></div>
+          <div class="wm-tiny">NoteMinds</div>
+        </div>
+        <div class="lk-label">Tiny · header / favicon</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- IN CONTEXT -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="label">05 · In context</div>
+        <h2>The brand mark <em style="font-style:normal;color:var(--coral)">is</em> the Mnemo avatar.</h2>
+      </div>
+      <div class="sub">One mark serves the product, the assistant, and the favicon. Scaled to 28 px for chat bubbles, 16 px for the browser tab, 180 px for the splash.</div>
+    </div>
+    <div class="in-context">
+      <div class="chat-mock">
+        <div class="chat-msg">
+          <div class="avatar" id="chat-avatar"></div>
+          <div class="bubble"><strong>Mnemo</strong> · 09:42<br><span style="color:var(--ink-2)">Hi, I'm Mnemo — your local AI assistant. Try one of the prompts below, or paste a note in <strong>Add Note</strong> to get started.</span></div>
+        </div>
+        <div class="chat-msg user">
+          <div class="bubble">What's on my schedule today?</div>
+        </div>
+        <div class="chat-msg">
+          <div class="avatar" id="chat-avatar-2"></div>
+          <div class="bubble"><strong>Mnemo</strong> · 09:42<br><span style="color:var(--ink-2)">You have 3 events today. The first is at 10:00 — standup with the platform team.</span></div>
+        </div>
+      </div>
+      <div class="favicon-stage">
+        <div class="favicon-grid">
+          <div class="favicon-cell"><div class="mark-fc fc-16" style="width:16px;height:16px;border-radius:3px;" id="fc-16"></div><div class="sz">16</div></div>
+          <div class="favicon-cell"><div class="mark-fc fc-24" style="width:24px;height:24px;border-radius:5px;" id="fc-24"></div><div class="sz">24</div></div>
+          <div class="favicon-cell"><div class="mark-fc fc-32" style="width:32px;height:32px;border-radius:7px;" id="fc-32"></div><div class="sz">32</div></div>
+          <div class="favicon-cell"><div class="mark-fc fc-48" style="width:48px;height:48px;border-radius:10px;" id="fc-48"></div><div class="sz">48</div></div>
+          <div class="favicon-cell"><div class="mark-fc fc-64" style="width:64px;height:64px;border-radius:14px;" id="fc-64"></div><div class="sz">64</div></div>
+          <div class="favicon-cell"><div class="mark-fc fc-96" style="width:96px;height:96px;border-radius:20px;" id="fc-96"></div><div class="sz">96</div></div>
+          <div class="favicon-cell"><div class="mark-fc fc-128" style="width:128px;height:128px;border-radius:26px;" id="fc-128"></div><div class="sz">128</div></div>
+          <div class="favicon-cell"><div class="mark-fc fc-180" style="width:140px;height:140px;border-radius:30px;" id="fc-180"></div><div class="sz">180</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COLOR -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="label">06 · Color</div>
+        <h2>Six tokens carry the whole product.</h2>
+      </div>
+      <div class="sub">Cream backgrounds, ink for type, coral for the one thing that matters most on a page. Emerald and amber are reserved for status — never decoration.</div>
+    </div>
+    <div class="color-grid">
+      <div class="swatch-card"><div class="chip" style="background:#C96442"></div><div class="meta"><div class="name">Coral</div><div class="hex">#C96442 · primary</div></div></div>
+      <div class="swatch-card"><div class="chip" style="background:#F5F4ED"></div><div class="meta"><div class="name">Cream</div><div class="hex">#F5F4ED · bg</div></div></div>
+      <div class="swatch-card"><div class="chip" style="background:#FFFFFF;border-bottom:1px solid var(--border)"></div><div class="meta"><div class="name">Paper</div><div class="hex">#FFFFFF · surface</div></div></div>
+      <div class="swatch-card"><div class="chip" style="background:#3D3929"></div><div class="meta"><div class="name">Ink</div><div class="hex">#3D3929 · text</div></div></div>
+      <div class="swatch-card"><div class="chip" style="background:#15803D"></div><div class="meta"><div class="name">Verified</div><div class="hex">#15803D · success</div></div></div>
+      <div class="swatch-card"><div class="chip" style="background:#B45309"></div><div class="meta"><div class="name">Caution</div><div class="hex">#B45309 · warn</div></div></div>
+    </div>
+  </section>
+
+  <!-- TYPOGRAPHY -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="label">07 · Typography</div>
+        <h2>Plus Jakarta Sans + JetBrains Mono. Both self-hosted.</h2>
+      </div>
+      <div class="sub">Plus Jakarta carries the warmth and friendliness; JetBrains Mono carries the engineering credibility. Both are OFL — no licensing, no CDN, no exception to "offline-only".</div>
+    </div>
+    <div class="type-grid" style="margin-bottom: 20px;">
+      <div class="type-card">
+        <div class="role">Primary · display & UI</div>
+        <div class="family">Plus Jakarta Sans</div>
+        <div class="designer">By Tokotype · SIL Open Font License 1.1 · variable, 5 weights used</div>
+        <div class="specimen-aa">Aa</div>
+        <div class="weights">
+          <div class="w"><span style="font-weight:400">The quick brown fox</span><span class="tag">400 · Regular · body</span></div>
+          <div class="w"><span style="font-weight:500">The quick brown fox</span><span class="tag">500 · Medium · labels</span></div>
+          <div class="w"><span style="font-weight:600">The quick brown fox</span><span class="tag">600 · Semibold · UI titles</span></div>
+          <div class="w"><span style="font-weight:700">The quick brown fox</span><span class="tag">700 · Bold · headings</span></div>
+          <div class="w"><span style="font-weight:800">The quick brown fox</span><span class="tag">800 · ExtraBold · wordmark</span></div>
+        </div>
+      </div>
+      <div class="type-card mono">
+        <div class="role">Mono · code, data, telemetry</div>
+        <div class="family">JetBrains Mono</div>
+        <div class="designer">By JetBrains · SIL Open Font License 1.1 · 2 weights used</div>
+        <div class="specimen-aa">{ }</div>
+        <div class="weights">
+          <div class="w"><span style="font-weight:400">localhost:7860</span><span class="tag">400 · Regular · code</span></div>
+          <div class="w"><span style="font-weight:500">0 bytes sent</span><span class="tag">500 · Medium · numerals</span></div>
+          <div class="w" style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border); flex-direction: column; gap: 6px;">
+            <div style="font-size:11px;color:var(--ink-3);font-family:var(--display);letter-spacing:0.06em;text-transform:uppercase;font-weight:600">Reserved for</div>
+            <div style="font-size:13px;font-family:var(--mono);color:var(--ink-2)">→ Endpoint URLs, hex codes, distance scores,<br>VRAM readouts, timestamps, file paths.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="install">
+      <h4>Self-host both families</h4>
+      <div><span class="comment"># 1. Download from Google Fonts (one-time, on a connected machine)</span></div>
+      <div><span class="cmd">curl -L -o fonts.zip \</span></div>
+      <div><span class="cmd">  "https://fonts.google.com/download?family=Plus+Jakarta+Sans|JetBrains+Mono"</span></div>
+      <div><span class="cmd">unzip fonts.zip -d static/fonts/</span></div>
+      <br>
+      <div><span class="comment"># 2. Add to NoteMinds <span class="accent">app.py</span> head HTML — strictly relative paths</span></div>
+      <div><span class="accent">@font-face</span> { font-family: <span class="cmd">"Plus Jakarta Sans"</span>; src: url(<span class="cmd">"/static/fonts/PlusJakartaSans-Variable.ttf"</span>) format(<span class="cmd">"truetype-variations"</span>); font-weight: 400 800; font-display: swap; }</div>
+      <div><span class="accent">@font-face</span> { font-family: <span class="cmd">"JetBrains Mono"</span>;     src: url(<span class="cmd">"/static/fonts/JetBrainsMono-Variable.ttf"</span>)   format(<span class="cmd">"truetype-variations"</span>); font-weight: 400 500; font-display: swap; }</div>
+      <br>
+      <div><span class="comment"># 3. Update --font-family in NOTEMINDS_HEAD_HTML</span></div>
+      <div><span class="accent">font-family</span>: <span class="cmd">"Plus Jakarta Sans"</span>, -apple-system, "Segoe UI", Roboto, sans-serif;</div>
+      <br>
+      <div><span class="comment"># 4. Verify: DevTools → Network → Fonts. Every entry must be /static/fonts/*.</span></div>
+    </div>
+  </section>
+
+  <!-- TYPE SCALE -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="label">08 · Type scale</div>
+        <h2>A seven-step modular scale. No size outside it.</h2>
+      </div>
+      <div class="sub">Letter-spacing tightens with size — −0.011em body, −0.025em headings, −0.04em display. Line-height loosens inversely.</div>
+    </div>
+    <div class="scale">
+      <div class="scale-row"><span class="name">Display</span><span class="specimen" style="font-size:56px;font-weight:800;letter-spacing:-0.04em;line-height:1.05">Offline by design.</span><span class="meta">56 / 60 · 800<br>−0.04em</span></div>
+      <div class="scale-row"><span class="name">H1</span><span class="specimen" style="font-size:36px;font-weight:700;letter-spacing:-0.03em;line-height:1.15">Knowledge graph</span><span class="meta">36 / 42 · 700<br>−0.03em</span></div>
+      <div class="scale-row"><span class="name">H2</span><span class="specimen" style="font-size:24px;font-weight:700;letter-spacing:-0.025em;line-height:1.2">Search your notes</span><span class="meta">24 / 29 · 700<br>−0.025em</span></div>
+      <div class="scale-row"><span class="name">H3</span><span class="specimen" style="font-size:18px;font-weight:600;letter-spacing:-0.02em;line-height:1.3">Linked notes</span><span class="meta">18 / 23 · 600<br>−0.02em</span></div>
+      <div class="scale-row"><span class="name">Body</span><span class="specimen" style="font-size:14.5px;font-weight:400;line-height:1.55">Mnemo turns raw thoughts into a searchable knowledge graph. Capture quickly, ask anything, study what you forget.</span><span class="meta">14.5 / 22.5 · 400<br>−0.011em</span></div>
+      <div class="scale-row"><span class="name">Small</span><span class="specimen" style="font-size:12px;font-weight:500;color:var(--ink-3);line-height:1.5">model: Gemma 4 E2B · ~3 GB VRAM · 100% local</span><span class="meta">12 / 18 · 500<br>−0.01em</span></div>
+      <div class="scale-row"><span class="name">Label</span><span class="specimen" style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--coral)">Verified since boot</span><span class="meta">11 · 600 · UPPER<br>+0.08em</span></div>
+      <div class="scale-row"><span class="name">Mono</span><span class="specimen" style="font-family:var(--mono);font-size:13px;font-weight:500">localhost:7860 · 0 bytes sent</span><span class="meta">JetBrains Mono<br>13 · 500</span></div>
+    </div>
+  </section>
+
+  <!-- VOICE -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="label">09 · Voice</div>
+        <h2>Senior chief of staff briefing an executive.</h2>
+      </div>
+      <div class="sub">Direct. Useful. No apologies, no enthusiasm, no decorative Unicode. The product is calm because the assistant is calm.</div>
+    </div>
+    <div class="tone-row">
+      <div class="tone-card do">
+        <div class="head"><div class="icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div><div class="label">Do</div></div>
+        <div class="ex"><div class="src">Welcome message</div>Hi, I'm Mnemo — your local AI assistant. Try one of the prompts below, or paste a note in <strong>Add Note</strong> to get started.</div>
+        <div class="ex"><div class="src">After save</div>Note saved.</div>
+        <div class="ex"><div class="src">Error</div>Couldn't reach the model. Check that <code style="font-family:var(--mono);font-size:12px;background:var(--bg);padding:1px 5px;border-radius:3px">app.py</code> is running.</div>
+      </div>
+      <div class="tone-card dont">
+        <div class="head"><div class="icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></div><div class="label">Don't</div></div>
+        <div class="ex"><div class="src">Welcome message</div>Hey there! Welcome to NoteMinds, I'm so glad you're here! Let's get started on your AI journey together.</div>
+        <div class="ex"><div class="src">After save</div>Yay, your note is saved! Great job capturing your thoughts.</div>
+        <div class="ex"><div class="src">Error</div>Oh no, something went wrong! Don't worry though, we'll figure it out together.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DONT -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="label">10 · Don't</div>
+        <h2>Things that break the system.</h2>
+      </div>
+      <div class="sub">Brand discipline is what makes the offline guarantee credible. If we're sloppy here, we look sloppy everywhere.</div>
+    </div>
+    <div class="dont-grid">
+      <div class="dont-card">
+        <div class="preview" style="background:#7C3AED;"><div class="ban">×</div><div style="width:44px;height:44px;background:#fff;border-radius:10px;"></div></div>
+        <div class="why"><strong>Don't recolor the mark.</strong> Coral on cream, cream on coral, ink for editorial. That's the whole set.</div>
+      </div>
+      <div class="dont-card">
+        <div class="preview" style="background:var(--paper);"><div class="ban">×</div><div style="width:44px;height:44px;background:linear-gradient(135deg,#C96442,#7C3AED,#15803D);border-radius:10px;"></div></div>
+        <div class="why"><strong>No gradients.</strong> Flat color only. Gradients read as AI slop and undermine the calm.</div>
+      </div>
+      <div class="dont-card">
+        <div class="preview" style="background:var(--paper);font-size:36px;"><div class="ban">×</div>🧠</div>
+        <div class="why"><strong>No emoji. Anywhere.</strong> Not in UI, not in model output, not in marketing. We use the mark or nothing.</div>
+      </div>
+      <div class="dont-card">
+        <div class="preview" style="background:var(--paper);font-family:'Comic Sans MS', cursive;font-weight:700;font-size:24px;color:var(--coral);"><div class="ban">×</div>NoteMinds</div>
+        <div class="why"><strong>Don't sub the wordmark font.</strong> Plus Jakarta Sans 700 only. If the font fails to load, fall back to system stack — never substitute.</div>
+      </div>
+      <div class="dont-card">
+        <div class="preview" style="background:var(--paper);"><div class="ban">×</div><div style="width:44px;height:44px;background:var(--coral);border-radius:50%;"></div></div>
+        <div class="why"><strong>Don't change the silhouette.</strong> The 14 px corner radius on a square canvas is the mark. Not a circle, not a hexagon.</div>
+      </div>
+      <div class="dont-card">
+        <div class="preview" style="background:var(--paper);"><div class="ban">×</div><div style="width:44px;height:44px;background:var(--coral);border-radius:10px;transform:rotate(20deg);"></div></div>
+        <div class="why"><strong>Don't rotate the mark.</strong> The mark is always upright. No tilts, no skew, no "playful" angles.</div>
+      </div>
+      <div class="dont-card">
+        <div class="preview" style="background:var(--paper);"><div class="ban">×</div><div style="width:80px;font-size:13px;font-weight:700;color:var(--coral);text-align:center;text-shadow:0 0 6px rgba(201,100,66,0.6),0 0 12px rgba(201,100,66,0.4)">NoteMinds</div></div>
+        <div class="why"><strong>No glows or drop-shadows on type.</strong> If you need emphasis, use weight (800) or scale, never effects.</div>
+      </div>
+      <div class="dont-card">
+        <div class="preview" style="background:var(--paper);"><div class="ban">×</div><div style="display:flex;align-items:center;gap:6px"><div style="width:30px;height:30px;background:var(--coral);border-radius:8px"></div><div style="font-size:11px;font-weight:700;letter-spacing:0;color:var(--ink)">NoteMinds — your magical, intelligent, smart AI brain assistant</div></div></div>
+        <div class="why"><strong>Don't pad the wordmark with adjectives.</strong> One tagline max: "Local AI for your notes." Anything else is filler.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <div class="doc-foot">
+    <div>NoteMinds · brand system · v1 · 2026-05-18</div>
+    <div>Apache 2.0 · 100% local · 0 cloud</div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────────────────────────────
+     LOGO SVG LIBRARY — five marks, drawn at canvas-relative coords.
+     Each is a function that returns the inner SVG; we wrap with the
+     coral square + radius in the host elements.
+     ───────────────────────────────────────────────────────────────── -->
+<script>
+const MARKS = {
+  pulse: {
+    name: "Pulse M",
+    note: "Geometric M, coral dot replaces the central valley. The spark says on-device.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <path d="M 12 50 L 12 16 L 22 16 L 32 32 L 42 16 L 52 16 L 52 50"
+              fill="none" stroke="${fg}" stroke-width="6" stroke-linecap="square" stroke-linejoin="miter"/>
+        <circle cx="32" cy="44" r="4" fill="${fg}"/>
+      </svg>`,
+  },
+  synapse: {
+    name: "Synapse",
+    note: "Five nodes in M formation, connected by hairline arcs. Echoes the knowledge graph.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <path d="M 16 20 Q 18 36 24 38" fill="none" stroke="${fg}" stroke-width="2" opacity="0.85"/>
+        <path d="M 24 38 Q 32 22 32 22" fill="none" stroke="${fg}" stroke-width="2" opacity="0.85"/>
+        <path d="M 32 22 Q 40 38 40 38" fill="none" stroke="${fg}" stroke-width="2" opacity="0.85"/>
+        <path d="M 40 38 Q 46 36 48 20" fill="none" stroke="${fg}" stroke-width="2" opacity="0.85"/>
+        <circle cx="16" cy="20" r="5" fill="${fg}"/>
+        <circle cx="48" cy="20" r="5" fill="${fg}"/>
+        <circle cx="24" cy="38" r="4" fill="${fg}"/>
+        <circle cx="40" cy="38" r="4" fill="${fg}"/>
+        <circle cx="32" cy="22" r="6" fill="${fg}"/>
+      </svg>`,
+  },
+  quiet: {
+    name: "Quiet",
+    note: "Two angular slabs forming an M. Premium, restrained, no extras.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <path d="M 10 50 L 10 14 L 19 14 L 32 36 L 45 14 L 54 14 L 54 50 L 46 50 L 46 28 L 35 46 L 29 46 L 18 28 L 18 50 Z"
+              fill="${fg}"/>
+      </svg>`,
+  },
+  curve: {
+    name: "Curve",
+    note: "Soft, rounded M — brain folds, warmth, friendliness. The most human option.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <path d="M 12 50 L 12 22 Q 12 14 20 14 Q 26 14 30 22 L 32 26 L 34 22 Q 38 14 44 14 Q 52 14 52 22 L 52 50"
+              fill="none" stroke="${fg}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+  },
+  notebook: {
+    name: "Notebook",
+    note: "Stacked horizontal strokes (a note) with a small spark above. Reads as 'on-device beacon'.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <rect x="14" y="26" width="36" height="5" rx="1.5" fill="${fg}"/>
+        <rect x="14" y="36" width="28" height="5" rx="1.5" fill="${fg}"/>
+        <rect x="14" y="46" width="22" height="5" rx="1.5" fill="${fg}"/>
+        <circle cx="48" cy="16" r="5" fill="${fg}"/>
+      </svg>`,
+  },
+  // ── Round 2: Mnemo-themed ──────────────────────────────────────────
+  knot: {
+    name: "Knot",
+    note: "A tied loop — the original mnemonic. String around a finger, knotted to remember.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <path d="M 12 50 L 16 22 Q 18 14 26 18 L 36 24 Q 40 26 38 32 Q 36 38 30 36 L 22 32 Q 16 30 16 24"
+              fill="none" stroke="${fg}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 28 30 L 38 24 Q 46 20 50 28 L 52 50"
+              fill="none" stroke="${fg}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="32" cy="30" r="1.8" fill="${fg}" opacity="0"/>
+      </svg>`,
+  },
+  echo: {
+    name: "Echo",
+    note: "Three nested M arcs receding — memory rippling back. The further the recall, the fainter the line.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <path d="M 8 52 L 8 18 L 18 18 L 32 38 L 46 18 L 56 18 L 56 52"
+              fill="none" stroke="${fg}" stroke-width="4.5" stroke-linecap="square" stroke-linejoin="miter" opacity="1"/>
+        <path d="M 16 44 L 16 26 L 22 26 L 32 40 L 42 26 L 48 26 L 48 44"
+              fill="none" stroke="${fg}" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" opacity="0.55"/>
+        <path d="M 24 38 L 24 30 L 28 30 L 32 36 L 36 30 L 40 30 L 40 38"
+              fill="none" stroke="${fg}" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" opacity="0.3"/>
+      </svg>`,
+  },
+  thread: {
+    name: "Thread",
+    note: "A single continuous line drawing an M, with one small loop tied through it — the thread of memory.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <path d="M 12 50 L 12 18 Q 12 14 16 14 L 18 14 Q 22 14 24 18 L 30 30
+                 Q 32 34 30 36 Q 28 38 26 36 L 24 32
+                 L 34 18 Q 38 14 42 14 L 46 14 Q 52 14 52 18 L 52 50"
+              fill="none" stroke="${fg}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+  },
+  recall: {
+    name: "Recall",
+    note: "An M with a circular return arrow — the loop of recall, the rhythm of spaced repetition.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <path d="M 14 42 L 14 18 L 22 18 L 32 32 L 42 18 L 50 18 L 50 42"
+              fill="none" stroke="${fg}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 18 50 A 14 14 0 1 0 46 50"
+              fill="none" stroke="${fg}" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M 44 46 L 47 51 L 51 48"
+              fill="none" stroke="${fg}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+  },
+  signature: {
+    name: "Mnemo signature",
+    note: "Lowercase italic m with a single coral period. The mark of a thought captured.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <text x="6" y="48" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="44" font-weight="800" font-style="italic" fill="${fg}" letter-spacing="-2">m</text>
+        <circle cx="51" cy="44" r="4" fill="${fg}"/>
+      </svg>`,
+  },
+  muse: {
+    name: "Muse",
+    note: "An open laurel arc cradling a spark — Mnemosyne, mother of the Muses. Restrained, classical.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <path d="M 12 40 Q 12 14 32 14 Q 52 14 52 40"
+              fill="none" stroke="${fg}" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M 16 32 L 20 28 M 22 24 L 26 20 M 32 16 L 32 20 M 38 20 L 42 24 M 44 28 L 48 32"
+              stroke="${fg}" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="32" cy="42" r="6" fill="${fg}"/>
+      </svg>`,
+  },
+  tally: {
+    name: "Tally",
+    note: "Five tally marks arranged in M silhouette — the simplest count, the act of marking what's worth remembering.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <rect x="13" y="18" width="5" height="32" rx="2" fill="${fg}"/>
+        <rect x="22" y="26" width="5" height="24" rx="2" fill="${fg}"/>
+        <rect x="31" y="14" width="5" height="36" rx="2" fill="${fg}"/>
+        <rect x="40" y="26" width="5" height="24" rx="2" fill="${fg}"/>
+        <rect x="49" y="18" width="5" height="32" rx="2" fill="${fg}"/>
+      </svg>`,
+  },
+  // ── Round 3: feminine / Mnemosyne ──────────────────────────────────
+  laurel: {
+    name: "Laurel",
+    note: "Two laurel fronds rising to crown a seed. Mnemosyne, the goddess of memory.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <g fill="none" stroke="${fg}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 26 52 Q 16 44 14 32 Q 13 22 22 16"/>
+          <path d="M 38 52 Q 48 44 50 32 Q 51 22 42 16"/>
+        </g>
+        <g fill="${fg}">
+          <ellipse cx="19" cy="38" rx="3.2" ry="5" transform="rotate(-30 19 38)"/>
+          <ellipse cx="16" cy="28" rx="3.2" ry="5" transform="rotate(-15 16 28)"/>
+          <ellipse cx="20" cy="20" rx="3" ry="4.5" transform="rotate(10 20 20)"/>
+          <ellipse cx="45" cy="38" rx="3.2" ry="5" transform="rotate(30 45 38)"/>
+          <ellipse cx="48" cy="28" rx="3.2" ry="5" transform="rotate(15 48 28)"/>
+          <ellipse cx="44" cy="20" rx="3" ry="4.5" transform="rotate(-10 44 20)"/>
+          <circle cx="32" cy="18" r="3.5"/>
+        </g>
+      </svg>`,
+  },
+  lyre: {
+    name: "Lyre",
+    note: "The instrument of the Muses. Two curved arms holding strings of memory.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <g fill="none" stroke="${fg}" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 18 52 Q 12 44 14 30 Q 16 16 22 14 Q 26 13 26 18 L 26 24" stroke-width="3.5"/>
+          <path d="M 46 52 Q 52 44 50 30 Q 48 16 42 14 Q 38 13 38 18 L 38 24" stroke-width="3.5"/>
+          <line x1="22" y1="24" x2="22" y2="48" stroke-width="1.6"/>
+          <line x1="28" y1="24" x2="28" y2="48" stroke-width="1.6"/>
+          <line x1="36" y1="24" x2="36" y2="48" stroke-width="1.6"/>
+          <line x1="42" y1="24" x2="42" y2="48" stroke-width="1.6"/>
+          <path d="M 18 24 Q 32 22 46 24" stroke-width="2.4"/>
+        </g>
+        <circle cx="32" cy="50" r="2.5" fill="${fg}"/>
+      </svg>`,
+  },
+  crescent: {
+    name: "Crescent",
+    note: "Two crescents cradling a single point of light. Memory as the moon — always returning.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <path d="M 14 18 Q 14 50 30 50 Q 22 50 22 34 Q 22 18 30 18 Q 14 18 14 18 Z" fill="${fg}"/>
+        <path d="M 50 18 Q 50 50 34 50 Q 42 50 42 34 Q 42 18 34 18 Q 50 18 50 18 Z" fill="${fg}"/>
+        <circle cx="32" cy="16" r="3.5" fill="${fg}"/>
+      </svg>`,
+  },
+  bloom: {
+    name: "Bloom",
+    note: "Five petals around a still center. A bloom of recall — soft, alive, generous.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <g fill="${fg}">
+          <ellipse cx="32" cy="16" rx="6" ry="10"/>
+          <ellipse cx="14" cy="26" rx="6" ry="10" transform="rotate(-72 14 26)"/>
+          <ellipse cx="50" cy="26" rx="6" ry="10" transform="rotate(72 50 26)"/>
+          <ellipse cx="22" cy="48" rx="6" ry="10" transform="rotate(-144 22 48)"/>
+          <ellipse cx="42" cy="48" rx="6" ry="10" transform="rotate(144 42 48)"/>
+        </g>
+        <circle cx="32" cy="32" r="4" fill="${fg === '#FDFCF6' ? '#C96442' : '#FDFCF6'}"/>
+      </svg>`,
+  },
+  wave: {
+    name: "Wave",
+    note: "Three flowing strokes — breath, hair, water. Memory as something that moves through you.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <g fill="none" stroke="${fg}" stroke-width="4" stroke-linecap="round">
+          <path d="M 12 22 Q 22 14 32 22 T 52 22"/>
+          <path d="M 12 34 Q 22 26 32 34 T 52 34"/>
+          <path d="M 12 46 Q 22 38 32 46 T 52 46"/>
+        </g>
+      </svg>`,
+  },
+  // ── Round 4: harp + remembering devices ────────────────────────────
+  harp: {
+    name: "Harp",
+    note: "A proper concert harp — curved pillar, neck, soundbox, strings. Mnemo's voice, made visible.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <g fill="none" stroke="${fg}" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 16 52 Q 16 24 32 14" stroke-width="4"/>
+          <path d="M 32 14 Q 46 18 48 38 Q 48 48 42 52 L 14 52 Z" fill="${fg}" stroke="none"/>
+          <line x1="20" y1="48" x2="32" y2="20" stroke-width="0.9" stroke="${fg === '#FDFCF6' ? 'rgba(201,100,66,0.55)' : 'rgba(253,252,246,0.65)'}"/>
+          <line x1="25" y1="48" x2="34" y2="22" stroke-width="0.9" stroke="${fg === '#FDFCF6' ? 'rgba(201,100,66,0.55)' : 'rgba(253,252,246,0.65)'}"/>
+          <line x1="30" y1="48" x2="36" y2="24" stroke-width="0.9" stroke="${fg === '#FDFCF6' ? 'rgba(201,100,66,0.55)' : 'rgba(253,252,246,0.65)'}"/>
+          <line x1="35" y1="48" x2="38" y2="26" stroke-width="0.9" stroke="${fg === '#FDFCF6' ? 'rgba(201,100,66,0.55)' : 'rgba(253,252,246,0.65)'}"/>
+        </g>
+        <circle cx="32" cy="14" r="3" fill="${fg}"/>
+      </svg>`,
+  },
+  hourglass: {
+    name: "Hourglass",
+    note: "Time captured, then poured back. Memory as the upper bulb refilling the lower.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <rect x="14" y="11" width="36" height="3.5" rx="1.5" fill="${fg}"/>
+        <rect x="14" y="49.5" width="36" height="3.5" rx="1.5" fill="${fg}"/>
+        <path d="M 18 14.5 C 18 28 26 31 32 32 C 38 31 46 28 46 14.5"
+              fill="none" stroke="${fg}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 18 49.5 C 18 36 26 33 32 32 C 38 33 46 36 46 49.5"
+              fill="none" stroke="${fg}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 22 16 L 42 16 L 32 30 Z" fill="${fg}" opacity="0.5"/>
+        <circle cx="32" cy="36" r="1.4" fill="${fg}"/>
+        <path d="M 22 49 Q 32 43 42 49 Z" fill="${fg}" opacity="0.7"/>
+      </svg>`,
+  },
+  locket: {
+    name: "Locket",
+    note: "A keepsake held on a chain — the smallest, most personal vault. Memory worn close.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <g fill="none" stroke="${fg}" stroke-width="2.5" stroke-linecap="round">
+          <path d="M 16 16 Q 22 10 32 14"/>
+          <path d="M 48 16 Q 42 10 32 14"/>
+        </g>
+        <rect x="18" y="18" width="28" height="34" rx="14" fill="${fg}"/>
+        <rect x="28" y="14" width="8" height="6" rx="2" fill="${fg}"/>
+        <circle cx="32" cy="34" r="4" fill="${fg === '#FDFCF6' ? '#C96442' : '#FDFCF6'}"/>
+      </svg>`,
+  },
+  spiral: {
+    name: "Spiral",
+    note: "The memory palace, drawn in one line. Walks inward, finds the room, walks back out.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <path d="M 32 32
+                 m -2 0
+                 a 2 2 0 1 0 4 0
+                 a 2 2 0 1 0 -4 0
+                 M 32 32
+                 m -7 0
+                 a 7 7 0 1 1 14 0
+                 a 7 7 0 0 1 -10 5
+                 M 32 32
+                 m -13 0
+                 a 13 13 0 1 1 26 0
+                 a 13 13 0 0 1 -19 9
+                 M 32 32
+                 m -19 0
+                 a 19 19 0 1 1 38 0
+                 a 19 19 0 0 1 -28 13"
+              fill="none" stroke="${fg}" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>`,
+  },
+  seal: {
+    name: "Seal",
+    note: "A wax seal pressed with an M. The mark of a thought formally kept.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <g fill="${fg}">
+          <path d="M 32 12 L 36 16 L 42 14 L 44 20 L 50 22 L 48 28 L 52 32 L 48 36 L 50 42 L 44 44 L 42 50 L 36 48 L 32 52 L 28 48 L 22 50 L 20 44 L 14 42 L 16 36 L 12 32 L 16 28 L 14 22 L 20 20 L 22 14 L 28 16 Z"/>
+        </g>
+        <path d="M 22 42 L 22 24 L 27 24 L 32 32 L 37 24 L 42 24 L 42 42"
+              fill="none" stroke="${fg === '#FDFCF6' ? '#C96442' : '#FDFCF6'}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+  },
+  // ── Round 5: hourglass studies ─────────────────────────────────────
+  hg_pearl: {
+    name: "Hourglass · Pearl",
+    note: "Minimal hourglass frame holding a single pearl in the pinch. One moment, perfectly kept.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <g fill="none" stroke="${fg}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="14" x2="46" y2="14"/>
+          <line x1="18" y1="50" x2="46" y2="50"/>
+          <path d="M 20 14 L 32 32 L 44 14"/>
+          <path d="M 20 50 L 32 32 L 44 50"/>
+        </g>
+        <circle cx="32" cy="32" r="5" fill="${fg === '#FDFCF6' ? '#C96442' : '#FDFCF6'}" stroke="${fg}" stroke-width="2"/>
+      </svg>`,
+  },
+  hg_cinch: {
+    name: "Hourglass · Cinch",
+    note: "Two solid triangles meeting at a point. No frame, no ornament — pure geometry.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <path d="M 14 14 L 50 14 L 32 32 Z" fill="${fg}"/>
+        <path d="M 14 50 L 50 50 L 32 32 Z" fill="${fg}"/>
+      </svg>`,
+  },
+  hg_echo: {
+    name: "Hourglass · Echo",
+    note: "Three nested hourglasses, receding. Memory at three time-scales — moment, hour, year.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <g fill="none" stroke="${fg}" stroke-linejoin="miter" stroke-linecap="square">
+          <path d="M 10 12 L 54 12 L 32 32 L 54 52 L 10 52 L 32 32 Z" stroke-width="3" opacity="1"/>
+          <path d="M 19 20 L 45 20 L 32 32 L 45 44 L 19 44 L 32 32 Z" stroke-width="1.8" opacity="0.55"/>
+          <path d="M 26 26 L 38 26 L 32 32 L 38 38 L 26 38 L 32 32 Z" stroke-width="1.2" opacity="0.3"/>
+        </g>
+      </svg>`,
+  },
+  hg_drop: {
+    name: "Hourglass · Drop",
+    note: "An open hourglass and a single grain falling through. The instant of remembering.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <g fill="none" stroke="${fg}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 18 14 L 46 14 L 34 30 Q 32 32 30 30 L 18 14 Z" fill="${fg}" stroke="none"/>
+          <path d="M 18 50 L 30 34 Q 32 32 34 34 L 46 50"/>
+        </g>
+        <circle cx="32" cy="38" r="2.4" fill="${fg}"/>
+        <circle cx="32" cy="44" r="1.8" fill="${fg}" opacity="0.55"/>
+        <ellipse cx="32" cy="50" rx="4" ry="1.2" fill="${fg}" opacity="0.4"/>
+      </svg>`,
+  },
+  hg_lyre: {
+    name: "Hourglass · Lyre",
+    note: "Curved sides — a softer hourglass that echoes a lyre's frame. Classical, calm.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <g fill="${fg}">
+          <path d="M 18 14 L 46 14 Q 46 24 32 32 Q 18 24 18 14 Z"/>
+          <path d="M 18 50 L 46 50 Q 46 40 32 32 Q 18 40 18 50 Z"/>
+        </g>
+        <g fill="none" stroke="${fg}" stroke-width="2.6" stroke-linecap="round">
+          <line x1="14" y1="14" x2="50" y2="14"/>
+          <line x1="14" y1="50" x2="50" y2="50"/>
+        </g>
+      </svg>`,
+  },
+  hg_m: {
+    name: "Hourglass · M",
+    note: "An hourglass whose upper bulb is an M. The brand and the metaphor in one stroke.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <g fill="none" stroke="${fg}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="16" y1="14" x2="48" y2="14"/>
+          <line x1="16" y1="50" x2="48" y2="50"/>
+          <path d="M 18 14 L 18 24 L 24 24 L 32 32 L 40 24 L 46 24 L 46 14"/>
+          <path d="M 18 50 L 32 32 L 46 50"/>
+        </g>
+        <circle cx="32" cy="42" r="2" fill="${fg}"/>
+      </svg>`,
+  },
+  // ── Round 6: feminine hourglass ────────────────────────────────────
+  hg_lily: {
+    name: "Hourglass · Lily",
+    note: "Bulbs softened into lily petals. The hourglass as a closed bloom — held, blooming, held again.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <g fill="${fg}">
+          <path d="M 32 32 Q 18 28 16 14 Q 28 16 32 32 Z"/>
+          <path d="M 32 32 Q 46 28 48 14 Q 36 16 32 32 Z"/>
+          <path d="M 32 32 Q 18 36 16 50 Q 28 48 32 32 Z"/>
+          <path d="M 32 32 Q 46 36 48 50 Q 36 48 32 32 Z"/>
+        </g>
+        <circle cx="32" cy="32" r="2.6" fill="${fg === '#FDFCF6' ? '#C96442' : '#FDFCF6'}"/>
+      </svg>`,
+  },
+  hg_ribbon: {
+    name: "Hourglass · Ribbon",
+    note: "A single flowing ribbon crossing itself at the centre. Soft, continuous, knotted by a tiny bow.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <g fill="none" stroke="${fg}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 16 16 Q 24 14 32 32 Q 40 50 48 48"/>
+          <path d="M 48 16 Q 40 14 32 32 Q 24 50 16 48"/>
+          <path d="M 18 16 Q 14 12 18 10 Q 22 12 22 14"/>
+          <path d="M 46 16 Q 50 12 46 10 Q 42 12 42 14"/>
+        </g>
+        <circle cx="32" cy="32" r="3" fill="${fg}"/>
+      </svg>`,
+  },
+  hg_slim: {
+    name: "Hourglass · Slim",
+    note: "Tall and slight, hairline strokes. A silhouette more than an object.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <g fill="none" stroke="${fg}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 24 10 Q 24 12 26 12 L 38 12 Q 40 12 40 10"/>
+          <path d="M 24 54 Q 24 52 26 52 L 38 52 Q 40 52 40 54"/>
+          <line x1="22" y1="10" x2="42" y2="10"/>
+          <line x1="22" y1="54" x2="42" y2="54"/>
+          <path d="M 24 12 Q 26 26 32 32 Q 38 26 40 12"/>
+          <path d="M 24 52 Q 26 38 32 32 Q 38 38 40 52"/>
+        </g>
+        <circle cx="32" cy="32" r="2" fill="${fg}"/>
+        <circle cx="32" cy="38" r="1.4" fill="${fg}" opacity="0.55"/>
+        <circle cx="32" cy="44" r="1" fill="${fg}" opacity="0.35"/>
+      </svg>`,
+  },
+  hg_laurel: {
+    name: "Hourglass · Laurel",
+    note: "An hourglass cradled by two laurel fronds. Mnemosyne, the goddess and the instrument together.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <g fill="none" stroke="${fg}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 14 50 Q 8 36 12 22 Q 14 16 18 14"/>
+          <path d="M 50 50 Q 56 36 52 22 Q 50 16 46 14"/>
+        </g>
+        <g fill="${fg}">
+          <ellipse cx="11" cy="34" rx="2.6" ry="4.2" transform="rotate(-25 11 34)"/>
+          <ellipse cx="14" cy="42" rx="2.6" ry="4.2" transform="rotate(-15 14 42)"/>
+          <ellipse cx="13" cy="24" rx="2.4" ry="4" transform="rotate(-35 13 24)"/>
+          <ellipse cx="53" cy="34" rx="2.6" ry="4.2" transform="rotate(25 53 34)"/>
+          <ellipse cx="50" cy="42" rx="2.6" ry="4.2" transform="rotate(15 50 42)"/>
+          <ellipse cx="51" cy="24" rx="2.4" ry="4" transform="rotate(35 51 24)"/>
+        </g>
+        <g fill="${fg}">
+          <path d="M 22 16 L 42 16 L 32 30 Z"/>
+          <path d="M 22 48 L 42 48 L 32 34 Z"/>
+        </g>
+        <circle cx="32" cy="32" r="1.8" fill="${fg}"/>
+      </svg>`,
+  },
+  hg_heart: {
+    name: "Hourglass · Heart",
+    note: "Two hearts kissing at a point — one upright, one inverted. The warmest read of the form.",
+    inner: (s, fg) => `
+      <svg viewBox="0 0 64 64" style="width:${s}%;height:${s}%;display:block">
+        <g fill="${fg}">
+          <path d="M 32 32 Q 18 22 16 16 Q 16 10 22 10 Q 28 10 32 16 Q 36 10 42 10 Q 48 10 48 16 Q 46 22 32 32 Z"/>
+          <path d="M 32 32 Q 18 42 16 48 Q 16 54 22 54 Q 28 54 32 48 Q 36 54 42 54 Q 48 54 48 48 Q 46 42 32 32 Z"/>
+        </g>
+      </svg>`,
+  },
+};
+
+const ORDER = ["pulse", "synapse", "quiet", "curve", "notebook"];
+const ORDER_2 = ["knot", "echo", "thread", "recall", "tally"];
+const ORDER_3 = ["laurel", "lyre", "crescent", "bloom", "wave"];
+const ORDER_4 = ["harp", "hourglass", "locket", "spiral", "seal"];
+const ORDER_5 = ["hg_pearl", "hg_cinch", "hg_echo", "hg_drop", "hg_m"];
+const ORDER_6 = ["hg_lily", "hg_ribbon", "hg_slim", "hg_laurel", "hg_heart"];
+
+// Strip <svg> wrapper and keep inner contents — for embedding a mark
+// inside a host SVG (the construction view). Uses a parsed DOM to avoid
+// regex quoting headaches inside template literals.
+function stripSvg(html) {
+  const tmp = document.createElement("div");
+  tmp.innerHTML = html;
+  const svg = tmp.querySelector("svg");
+  return svg ? svg.innerHTML : html;
+}
+
+// Render the gallery
+let active = "curve";
+function renderGallery(targetId, keys, offset = 0) {
+  const grid = document.getElementById(targetId);
+  keys.forEach((k, i) => {
+    const m = MARKS[k];
+    const card = document.createElement("button");
+    card.className = "logo-card" + (k === active ? " is-active" : "");
+    card.dataset.key = k;
+    card.innerHTML = `
+      <div class="mark-mini">${m.inner(72, "#FDFCF6")}</div>
+      <div class="num">${String(i+1+offset).padStart(2,"0")}</div>
+      <div class="name">${m.name}</div>
+      <div class="note">${m.note}</div>
+    `;
+    card.style.background = k === active ? "var(--cream)" : "var(--paper)";
+    card.addEventListener("click", () => setActive(k));
+    grid.appendChild(card);
+  });
+}
+renderGallery("logo-grid", ORDER, 0);
+renderGallery("logo-grid-2", ORDER_2, 5);
+renderGallery("logo-grid-3", ORDER_3, 10);
+renderGallery("logo-grid-4", ORDER_4, 15);
+renderGallery("logo-grid-5", ORDER_5, 20);
+renderGallery("logo-grid-6", ORDER_6, 25);
+
+function setActive(k) {
+  active = k;
+  document.querySelectorAll(".logo-card").forEach(c => c.classList.toggle("is-active", c.dataset.key === k));
+  paintAll();
+}
+
+function paintAll() {
+  const m = MARKS[active];
+  // Hero
+  document.getElementById("hero-mark").innerHTML = m.inner(72, "#FDFCF6");
+  // Background tiles
+  document.getElementById("bg-coral").innerHTML = `<div style="width:55%;height:55%;display:grid;place-items:center">${m.inner(100, "#FDFCF6")}</div><span class="label">Primary · coral</span>`;
+  document.getElementById("bg-cream").innerHTML = `<div style="width:55%;height:55%;display:grid;place-items:center">${m.inner(100, "#C96442")}</div><span class="label">Reverse · cream</span>`;
+  document.getElementById("bg-ink").innerHTML = `<div style="width:55%;height:55%;display:grid;place-items:center">${m.inner(100, "#FDFCF6")}</div><span class="label">Editorial · ink</span>`;
+  document.getElementById("bg-bg").innerHTML = `<div style="width:55%;height:55%;display:grid;place-items:center">${m.inner(100, "#C96442")}</div><span class="label">App · bg</span>`;
+  // Construction grid (with overlay)
+  document.getElementById("construction-view").innerHTML = `
+    <svg viewBox="0 0 320 320" width="320" height="320" style="display:block">
+      <defs>
+        <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#ECEAE0" stroke-width="0.75"/>
+        </pattern>
+      </defs>
+      <rect width="320" height="320" fill="url(#grid)"/>
+      <rect x="40" y="40" width="240" height="240" fill="none" stroke="#E0DCCC" stroke-width="1" stroke-dasharray="4 3"/>
+      <rect x="80" y="80" width="160" height="160" rx="35" fill="#C96442"/>
+      <g transform="translate(80 80) scale(${160/64})">${stripSvg(m.inner(100, "#FDFCF6"))}</g>
+      <text x="50" y="35" font-family="JetBrains Mono" font-size="9" fill="#857F70">¼ clear space</text>
+      <text x="50" y="305" font-family="JetBrains Mono" font-size="9" fill="#857F70">64 × 64 mark canvas · 8 px grid</text>
+    </svg>`;
+  // Lockups
+  document.getElementById("lk-horiz").innerHTML = m.inner(70, "#FDFCF6");
+  document.getElementById("lk-stacked").innerHTML = m.inner(75, "#FDFCF6");
+  document.getElementById("lk-tiny").innerHTML = m.inner(75, "#FDFCF6");
+  // Chat avatars
+  document.getElementById("chat-avatar").innerHTML = m.inner(70, "#FDFCF6");
+  document.getElementById("chat-avatar-2").innerHTML = m.inner(70, "#FDFCF6");
+  // Favicon row
+  ["fc-16","fc-24","fc-32","fc-48","fc-64","fc-96","fc-128","fc-180"].forEach(id => {
+    document.getElementById(id).innerHTML = m.inner(70, "#FDFCF6");
+  });
+}
+
+paintAll();
+
+// ── Brand-name toggle (NoteMinds ↔ Mnemo) ───────────────────────────
+let brandName = "NoteMinds";
+const brandTargets = () => ([
+  document.getElementById("doc-h1"),
+  document.getElementById("hero-wm"),
+  ...document.querySelectorAll(".wm-text"),
+  ...document.querySelectorAll(".wm-stacked"),
+  ...document.querySelectorAll(".wm-tiny"),
+]);
+function setBrand(name) {
+  brandName = name;
+  brandTargets().forEach(el => { if (el) el.textContent = name; });
+  document.querySelectorAll(".nt").forEach(b => {
+    const a = b.dataset.name === name;
+    b.classList.toggle("is-active", a);
+    b.setAttribute("aria-pressed", String(a));
+  });
+  document.title = name + " — brand system";
+}
+document.querySelectorAll(".nt").forEach(b => {
+  b.addEventListener("click", () => setBrand(b.dataset.name));
+});
+</script>
+
+</body>
+</html>

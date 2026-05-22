@@ -1,0 +1,109 @@
+Random brain dump — Tuesday evening. Need to sort all this out tomorrow but writing it down before I forget anything important.
+
+Call dentist about that crown that's been bothering me — Dr. Reyes office, 555-0142. Need to do this Monday morning before they close at noon. Insurance card is in my wallet.
+
+URGENT: file the tax extension form 4868 with the IRS by April 15th. Cannot miss this deadline this year, last year it cost me $400 in late fees. Need W-2 from old job plus the 1099 from the consulting work.
+
+Meeting with Sarah Chen and David Kim about the Q3 product roadmap, Thursday at 2pm in the main conference room. Bring the competitive analysis deck. Sarah wants to talk about pricing tiers. David has concerns about the timeline.
+
+Groceries for the week — milk, eggs, sourdough, the good olive oil, two avocados, ground turkey, baby spinach, parmesan, oat milk, coffee beans (the Ethiopian roast, not the dark one), and something for Mom's birthday dinner Saturday.
+
+Met Jennifer Lopez at the Python conference yesterday — works at Anthropic on alignment research, was super interesting. Her email is jen.lopez.alignment@example.com, phone 415-555-0199. She offered to do a coffee chat about how they evaluate model behavior. Follow up next week.
+
+Quick idea for the side project: what if the recipe app could OCR a handwritten grandma recipe card and structure it automatically? Could use Gemma for the parsing. Note to self: research whether anyone has done this.
+
+Annual physical with Dr. Patel scheduled Friday May 22nd at 9:30am. Need to fast 12 hours before for the bloodwork. Bring the list of supplements I'm taking. Ask about the persistent shoulder pain.
+
+Reading list for the rest of the month — Thinking Fast and Slow (started chapter 4), The Hard Thing About Hard Things (Ben Horowitz), and the new Anthropic paper on Claude's constitutional AI training. Want to write up summaries for each.
+
+Plan the trip to Lisbon for the summer — flights are still cheap in April. Need to check passport expiration (mine expires August so still valid). Book Airbnb in Alfama, three nights minimum. Get the AirAlbania pre-paid SIM.
+
+Reminder: water the orchids twice this week. Last week I forgot for ten days and one of them is looking sad. Tuesday and Friday should be the schedule.
+
+Renewed the Notion subscription — $96 for the year, charged April 11. Need to update the budget spreadsheet. Also cancelled the Headspace subscription, was not using it.
+
+Studying for the AWS Solutions Architect cert exam scheduled May 30th. Need to cover VPC peering, transit gateways, IAM policy evaluation logic, and the difference between S3 storage classes. Practice tests this weekend.
+
+The team standup format is broken — we spend 25 minutes on what should be 10. Need to propose async written updates Monday/Wednesday/Friday and a real video sync only on Tuesday. Will pitch to manager next 1:1.
+
+Anniversary dinner reservation for Saturday June 7th at 7:30pm at Atelier Crenn. Need to confirm by Wednesday. Pickup the dry cleaning Friday — the navy suit and the silk shirt. Order flowers for delivery Saturday morning.
+
+Stack Overflow question that came up at work — when using llama.cpp with GBNF grammar, how do you handle nested JSON in tool arguments? Need to search for this Monday and post a question if no answer exists.
+
+Rebalance the brokerage portfolio — current allocation drifted to 78% equities, 14% bonds, 8% cash. Target is 65/25/10. Need to sell about $12,400 of VTI and rotate into BND and short-term treasuries (SGOV looks fine at 5.18% yield). Do this in the taxable account first to harvest the small loss on the energy ETF position (XLE down ~$840 from cost basis).
+
+Tax-loss harvesting checklist — review all positions with unrealized losses over $500 before December 15th. Watch the wash sale rule, 30 days before/after. Cannot rebuy VOO if I sell it, but can use SPLG or IVV as a similar-but-not-identical substitute. Document substitutions in the spreadsheet so I don't trip up next year.
+
+Roth IRA contribution for 2026 — $7,000 limit, already put in $3,500 in January. Need to set up the automatic transfer for the remaining $3,500 split across April-December, so $437/month. MAGI projection looks fine, well under the $165k phaseout for single filers.
+
+HSA — triple tax advantage is still the best deal in tax code. Maxed contribution this year at $4,300. Investing the balance above the $2k cash buffer into the Schwab S&P 500 index fund inside the HSA. Saving all medical receipts in the Google Drive folder so I can reimburse myself decades from now.
+
+Mortgage refi math — current rate 7.125%, new quote 6.25% with $4,200 in closing costs. Monthly savings ~$182. Breakeven about 23 months. Planning to stay in the house at least 5 more years so it pencils. Lock the rate this week before the next CPI print on the 14th.
+
+Credit card churn — Chase Sapphire Preferred 60k point bonus after $4k spend in 3 months. Already at $2,150 through normal spending. Push the property tax payment through the card via Plastiq (2.9% fee) to hit the minimum. Net value of points roughly $750-900 in transfer partner value, minus ~$120 fee = solid.
+
+Emergency fund status — $24,800 in Marcus high-yield savings at 4.40% APY. Target is 6 months of essential expenses ≈ $27k. Adding $400/month until topped up. Then redirect that cash flow into the brokerage.
+
+529 plan for the kid — contribute $5k this year to capture the state tax deduction (Virginia caps at $4k per beneficiary per account, so split across two accounts to get $8k deductible). Current balance $31,200, target $120k by age 18. On track if 6% real return.
+
+Stock idea to research: small cap medical device company, ticker ISRG comp set but earlier stage. Saw it mentioned in the Stratechery piece. Need to read the latest 10-K, check gross margins, days sales outstanding, and whether the founder still owns >10%. Do NOT buy on hype, wait for the next earnings print.
+
+Question for the CPA at our April 30 meeting — can I deduct the home office at the simplified $5/sqft rate AND the actual portion of internet/electric, or is it one or the other? Also ask about the augusta rule (rent house to my own LLC for 14 days, tax-free income).
+
+Side business bookkeeping — reconcile March in QuickBooks, I'm 6 weeks behind. Need to categorize the Stripe payouts, separate the refunds, and tag the Anthropic API charges as COGS not software expense. Estimated quarterly tax payment due April 15, June 16, Sept 15, Jan 15 — set calendar reminders 5 days before each.
+
+Bloodwork results from Dr. Patel — LDL came back at 142 (was 128 last year), HDL 51, triglycerides 118, A1C 5.4, vitamin D 22 (low, target >30), TSH 2.1 normal. Dr. wants to recheck lipids in 3 months. Action items: more soluble fiber (oats, beans, psyllium), cut the weekend pastries, vitamin D3 2000 IU daily, walk after dinner.
+
+Resting heart rate trending up on the Garmin — averaged 58 last quarter, now 64 over the past 3 weeks. Probably the late-night work plus the espresso after 3pm. Test: cut caffeine after noon for 2 weeks and see if it drops back.
+
+Knee pain after the half marathon — left lateral side, worse going downstairs. Suspect IT band. Plan: foam roll TFL and glute med daily, no running for 10 days, swap in cycling and pool laps, then return-to-run with the 10% rule. If still hurting in 3 weeks, see the sports PT (Dr. Nguyen at the clinic on 4th street, 555-0167).
+
+Sleep tracking notes — averaging 6h 42min over the last 30 nights, target 7h 30min. Sleep latency is fine (~12 min) but wake-after-sleep-onset is 47 min, way too high. Likely the wine on weekends and the late screen time. Trial: hard cutoff phone in the kitchen by 10pm for 2 weeks.
+
+Dental — Dr. Reyes flagged the lower-left molar #19 has a hairline crack. Options: monitor (free, risk progression), onlay (~$1,400, insurance covers ~50%), full crown (~$1,800). Get a second opinion from Dr. Hoffman before committing.
+
+Schedule colonoscopy — turning 45 next year, USPSTF moved the screening age down from 50 to 45 in 2021. Insurance covers preventive screening at 100% if coded correctly. Pick a GI doc in network, plan the prep day off work, arrange a ride home.
+
+Flu shot + COVID booster + Tdap (last one was 2016) — go to the CVS on Main at lunch one day this week, all three can be done same visit per CDC guidance. Bring vaccine card.
+
+Optometrist appointment — eyes have been straining at the end of the workday, last exam was 19 months ago. Ask about computer glasses with the blue light coating and the anti-reflective. Also ask whether the slight astigmatism warrants toric contacts.
+
+Therapy session reflection — talked about the work-stress -> doomscrolling -> bad sleep -> more stress loop. Homework from Dr. Park: 20 minute walk without phone every weekday, journal three lines before bed, and one "do nothing" hour each weekend.
+
+Replace the HVAC filter — last changed February 2, today is past due. MERV 11, 20x25x1, Amazon subscribe-and-save delivery on the 5th of every 3 months. Also clean the dryer vent, fire risk if neglected.
+
+Grocery list redux — running low on: rice (jasmine and brown), garlic, lemons, greek yogurt (Fage 2%), almond butter, frozen berries, chicken thighs, salmon if it's wild caught not farmed, balsamic, parsley. Skip the cookies aisle entirely.
+
+Recipe to try this weekend — Marcella Hazan tomato sauce (butter, onion, San Marzano tomatoes, salt — three ingredients plus salt). Pair with the bucatini in the pantry. Make a double batch and freeze half.
+
+Car maintenance — oil change due in 1,200 miles, tire rotation overdue. Next service interval also calls for transmission fluid flush (60k miles). Get the quote from the indy shop on Pine vs the dealer, dealer is usually 40% more.
+
+Renew the car registration — sticker expires end of month. DMV has the online renewal now, takes 5 minutes if smog check is on file. The 2017 Subaru doesn't need a smog this cycle (every other year for that model).
+
+Renters/homeowners insurance review — annual renewal coming up. Compare current quote vs Lemonade, Hippo, and Amica. Make sure dwelling coverage matches rebuild cost not market value, and that personal property covers the laptop, camera, and bicycle. Add the umbrella policy ($1M is ~$200/yr, cheap protection).
+
+Birthday gift ideas for Mom — she keeps mentioning the heated mattress pad, the kindle paperwhite (she has the old one, battery dying), the AeroGarden indoor herb thing. Budget $150. Order by Tuesday for delivery Friday.
+
+Plumber for the slow bathroom sink drain — tried the baking soda + vinegar + boiling water trick, no luck. Probably hair clog past the trap. Get the snake or call the guy from the neighborhood facebook group, the one who fixed the kitchen disposal last year. His number is in the email thread from October.
+
+Library books due back — return The Bond King (Mary Childs), Demon Copperhead (Barbara Kingsolver), and Why We Sleep (Matthew Walker). Renew Thinking Fast and Slow online for another 3 weeks. Pickup hold: A Gentleman in Moscow.
+
+Watering schedule — orchids Tu/Fr (already noted), fiddle leaf fig every 10 days check soil first, snake plant once a month max, herbs on the kitchen windowsill check daily they dry out fast. Rotate the fiddle leaf quarter turn weekly so it grows even.
+
+Saturday morning plan — farmers market by 8:30 (the good bread vendor sells out by 9), then the long run (8 miles, easy pace, the river loop), brunch with K at the new place on Elm at 11:30, hardware store for the pendant light fixture, and the rest of the afternoon is reading on the porch.
+
+Fix the kitchen pendant light — flickering when the dimmer is below 40%. Likely LED-dimmer incompatibility. Need a Lutron Caseta or similar dimmer rated for LED. Watch the youtube video again before turning off the breaker, label the breaker box while I'm at it (overdue for 4 years).
+
+Decluttering pass on the closet — anything not worn in 18 months goes to donation. Especially the work shirts from the old corporate job. Drop off at the Goodwill on Saturday, get the receipt for the tax deduction (estimated value goes in the QBO file).
+
+Birthday party logistics for the kid's 7th — pick a date (June 14 or 21), 8-10 kids, theme is dinosaurs per current obsession. Cake from the Italian bakery, balloon arch from amazon, pizza delivery for the parents who stay, goodie bags with the little dino figurines (avoid the candy because of the Jacobs kid's allergy).
+
+Allergy reminders for the kid's classroom — Liam J is tree nuts (severe, has epipen), Sofia M is dairy, Owen K is gluten (celiac not preference, take seriously). Confirmed with their parents in the group chat last week.
+
+Music practice — kid is on Suzuki violin book 1, working on Lightly Row. 10 minutes a day, ideally before screen time. Lesson Thursdays 4pm with Ms. Anya, $45/lesson, pay monthly.
+
+House projects backlog — caulk the master bathtub (mold along the edge), touch up paint in the hallway where the dog scrapes it, replace the porch light, plant the tomato seedlings after last frost (around May 10 in this zone), regrout the kitchen backsplash someday.
+
+Movie/show queue — Past Lives, Anatomy of a Fall, The Bear S3, Shogun, Silo S2. Save Severance rewatch for when S3 is closer.
+
+Random thought — the difference between "busy" and "productive" is whether at the end of the week you can name the three things that actually mattered. Most weeks I can't. Need to start each Monday by writing the three down in this file.

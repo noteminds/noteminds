@@ -1,0 +1,110 @@
+"""
+Process-wide UI state and one-time backend initialization.
+
+Tabs share mutable singletons (agent, vector store, deck) by importing this
+module and reading attributes — `state._vector_store`, not
+`from ui_pkg.state import _vector_store`. The latter would snapshot the value
+at import time, before `init_backend()` runs.
+
+The two `_*_state` dicts are different: they're mutated in place, so importing
+the dict reference works fine.
+"""
+from typing import Optional
+
+import config
+import json
+import model_manager
+import note_pipeline
+import spaced_repetition as srs
+import voice_manager
+from agent import MnemoAgent
+from function_calling import make_registry
+from vector_store import NoteVectorStore
+from user_memory import UserFactsStore
+
+
+# ── Singletons (filled by init_backend) ──────────────────────────────────────
+
+_agent: Optional[MnemoAgent] = None
+_vector_store: Optional[NoteVectorStore] = None
+_deck: Optional[srs.CardDeck] = None
+_user_facts: Optional[UserFactsStore] = None
+
+# Hook registered by the Graph tab once built so other tabs (Add Note, Import,
+# Delete) can request a rebuild after they mutate the vector store.
+# Stays None until the Graph tab has been built at least once.
+# The Graph tab writes it via `state._GRAPH_REBUILD_HOOK = fn`; other tabs
+# read it as `state._GRAPH_REBUILD_HOOK` (live attribute lookup).
+_GRAPH_REBUILD_HOOK = None
+
+# Lightweight sibling of _GRAPH_REBUILD_HOOK: re-reads graph.json from disk
+# and re-renders the Cytoscape canvas WITHOUT recomputing edges. Used by code
+# paths where note_pipeline.process_note already patched graph.json
+# incrementally (so the rebuild work would be wasted). Callers should still
+# fall back to _GRAPH_REBUILD_HOOK when the cache is missing or when they did
+# something the incremental update doesn't cover (delete, recategorize, etc.).
+_GRAPH_RERENDER_HOOK = None
+
+# Shared between FastAPI routes and the UI poller — dicts so the same
+# reference can be imported by name and still see mutations.
+_graph_click_state: dict = {"last_id": None, "version": 0}
+_voice_command_state: dict = {"transcript": "", "command": "", "version": 0}
+
+
+# ── Helpers ──────────────────────────────────────────────────────────────────
+
+def model_generate(messages, tools=None, images=None, max_new_tokens=None,
+                   temperature=None, grammar=None):
+    return model_manager.generate(
+        messages, tools=tools, images=images, max_new_tokens=max_new_tokens,
+        temperature=temperature, grammar=grammar,
+    )
+
+
+# ── Backend initialization ──────────────────────────────────────────────────
+
+def init_backend() -> None:
+    """Load model, vector store, deck, agent. Called once at startup."""
+    global _agent, _vector_store, _deck, _user_facts
+
+    print("\n=== NoteMinds (NiceGUI) starting up ===")
+    # Restore voice preference saved by the Settings tab.
+    voice_manager.load_persisted_voice()
+    model_manager.load()
+
+    print("Loading embedding model (all-MiniLM-L6-v2)...")
+    _vector_store = NoteVectorStore()
+
+    _deck = srs.CardDeck()
+
+    # Reuses NoteVectorStore's client + embedder so MiniLM isn't loaded twice.
+    _user_facts = UserFactsStore(
+        chroma_client=_vector_store.client,
+        embedder=_vector_store.embedder,
+    )
+
+    if _vector_store.notes_col.count() == 0 and config.SAMPLE_NOTES_FILE.exists():
+        try:
+            print("Loading sample notes for demo...")
+            notes = json.loads(config.SAMPLE_NOTES_FILE.read_text(encoding="utf-8"))
+            _vector_store.load_sample_notes(notes)
+        except Exception as e:
+            print(f"WARNING: Could not load sample notes ({e}).")
+
+    note_pipeline_wrapper = type("P", (), {"process_note": staticmethod(
+        lambda raw, source="ui": note_pipeline.process_note(
+            raw, source=source, model_generate=model_generate, vector_store=None
+        )
+    )})()
+    registry = make_registry(
+        vector_store=_vector_store,
+        model_generate=model_generate,
+        note_pipeline=note_pipeline_wrapper,
+    )
+    _agent = MnemoAgent(
+        vector_store=_vector_store,
+        function_registry=registry,
+        user_facts=_user_facts,
+    )
+
+    print("\nOpen UI:       http://localhost:7860\n")

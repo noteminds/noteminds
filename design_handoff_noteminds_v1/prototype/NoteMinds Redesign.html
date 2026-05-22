@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NoteMinds — UI revision</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Brand favicon: Curve mark, cream on coral, inline SVG (no external fetch). -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23C96442'/><path d='M 12 50 L 12 22 Q 12 14 20 14 Q 26 14 30 22 L 32 26 L 34 22 Q 38 14 44 14 Q 52 14 52 22 L 52 50' fill='none' stroke='%23FDFCF6' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<!-- Brand fonts. PROTOTYPE uses Google Fonts for visual fidelity.
+     PRODUCTION (Python NiceGUI app) self-hosts both families from /static/fonts/
+     — see "NoteMinds Brand.html" §07 for the curl + @font-face snippet. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* Editable defaults — host rewrites this block on tweak persist */
+</style>
+<script>
+  window.__nm_tweak_defaults = /*EDITMODE-BEGIN*/{
+    "startTab": "chat",
+    "vram": 3.1,
+    "showOnboarding": false
+  }/*EDITMODE-END*/;
+</script>
+<template id="__bundler_thumbnail">
+  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <rect width="100" height="100" fill="#F5F4ED"/>
+    <rect x="30" y="30" width="40" height="40" rx="10" fill="#C96442"/>
+    <text x="50" y="58" text-anchor="middle" font-family="-apple-system, Segoe UI, sans-serif" font-weight="700" font-size="22" fill="#fff">NM</text>
+  </svg>
+</template>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="components.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+
+<script type="text/babel" src="tabs/chat.jsx"></script>
+<script type="text/babel" src="tabs/add-note.jsx"></script>
+<script type="text/babel" src="tabs/search.jsx"></script>
+<script type="text/babel" src="tabs/graph.jsx"></script>
+<script type="text/babel" src="tabs/tasks.jsx"></script>
+<script type="text/babel" src="tabs/schedule.jsx"></script>
+<script type="text/babel" src="tabs/study.jsx"></script>
+<script type="text/babel" src="tabs/photo.jsx"></script>
+<script type="text/babel" src="tabs/sync.jsx"></script>
+<script type="text/babel" src="tabs/privacy.jsx"></script>
+<script type="text/babel" src="tabs/settings.jsx"></script>
+
+<script type="text/babel" src="onboarding.jsx"></script>
+<script type="text/babel" src="app.jsx"></script>
+</body>
+</html>
