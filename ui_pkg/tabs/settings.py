@@ -844,27 +844,42 @@ def _build_settings_account_panel():
                             _shared.notify_license_changed()
                             ui.notify("License activated",
                                       position="bottom")
-                        elif result.state == "network_error":
+                            _render()
+                            return
+                        if result.state == "network_error":
+                            # Don't re-render — preserve the typed key so the
+                            # user can hit Activate again once connectivity
+                            # comes back, no retyping.
                             ui.notify(
-                                "Couldn't reach license server. "
-                                "Check your internet connection.",
+                                "Couldn't reach license server. Check your "
+                                "internet connection and tap Activate again.",
                                 type="negative", position="bottom",
+                                timeout=6000,
                             )
-                        elif result.detail == "activation_limit_reached":
+                            return
+                        if result.detail == "activation_limit_reached":
                             ui.notify(
                                 "This key has reached its activation limit. "
-                                "Deactivate it on another device first.",
+                                "Deactivate it on another device first "
+                                "(Settings → Account → Deactivate), or email "
+                                "support@noteminds.app for help.",
                                 type="negative", position="bottom",
+                                timeout=8000,
                             )
                         elif result.detail == "unknown_license_key":
                             ui.notify(
-                                "Key not recognized. Check for typos.",
+                                "We don't recognise this key. Double-check "
+                                "your purchase email for typos, or contact "
+                                "support@noteminds.app if you've lost it.",
                                 type="negative", position="bottom",
+                                timeout=8000,
                             )
                         else:
                             ui.notify(
-                                f"Activation failed: {result.detail or result.state}",
+                                f"Activation failed: {result.detail or result.state}. "
+                                "Email support@noteminds.app if this keeps happening.",
                                 type="negative", position="bottom",
+                                timeout=8000,
                             )
                         _render()
 
@@ -904,7 +919,7 @@ def _build_settings_about_panel():
         '<div style="font-size:18px;font-weight:600;color:var(--nm-text);">'
         "NoteMinds</div>"
         '<div style="color:var(--nm-text-3);font-size:13px;">'
-        "v0.2.0  ·  Apache 2.0</div>"
+        f"v{config.VERSION}  ·  {config.LICENSE_NAME}</div>"
         "</div></div>"
         '<div style="font-size:14px;line-height:1.6;color:var(--nm-text-2);">'
         "A fully offline personal AI assistant for notes, tasks, and study. "

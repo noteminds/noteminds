@@ -3,6 +3,14 @@ import os
 import sys
 from pathlib import Path
 
+# ── Release metadata ─────────────────────────────────────────────────────────
+# Single source of truth for the user-visible version string. Bump here when
+# tagging a release; UI (Settings → About) and any future installer/landing
+# integrations read this constant. License is FSL-1.1-ALv2 (auto-Apache 2.0
+# after 2 years) — see https://noteminds.app/license.
+VERSION = "0.2.0"
+LICENSE_NAME = "FSL-1.1-ALv2"
+
 # ── Filesystem layout ────────────────────────────────────────────────────────
 # APP_DIR is where the code/static assets live (read-only when frozen by
 # PyInstaller). DATA_DIR is where everything the user mutates lives — vector

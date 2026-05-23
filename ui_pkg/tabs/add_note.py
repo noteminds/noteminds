@@ -61,7 +61,7 @@ def build_add_note_tab():
         with container:
             if _shared.is_demo():
                 demo_lock_card(
-                    "Adding notes",
+                    "Add a note",
                     "Demo mode shows sample notes only. Activate a license "
                     "to capture, edit, and search your own thoughts.",
                 )
@@ -134,9 +134,10 @@ def _build_add_note_tab_body():
             '<div class="nm-empty__icon">'
             '<span class="material-icons" style="font-size:44px;">post_add</span>'
             '</div>'
-            '<div class="nm-empty__title">No notes yet this session</div>'
+            '<div class="nm-empty__title">Capture your first thought</div>'
             '<div class="nm-empty__hint">Paste any thought above. Mnemo '
-            'categorises, extracts dates and people, and saves it locally.</div>'
+            'categorises, extracts dates and people, and saves it locally. '
+            'Already have notes? Find them in Search or the Graph.</div>'
             '<div class="nm-empty__example">"Lunch with Sam Friday 1pm — '
             'discuss Q4 hiring"</div>'
             '</div>'
@@ -228,9 +229,13 @@ def _build_add_note_tab_body():
                     f'{ts}</span>'
                 )
                 ui.space()
-                ui.button(icon="edit", on_click=lambda: ui.notify(
-                    "Edit mode coming soon", position="bottom",
-                )).props("flat dense round size=sm color=stone-7").tooltip("Edit")
+                # Inline editing is a post-launch feature — disable the button
+                # with a tooltip rather than show a toast. Delete + re-capture
+                # is the supported flow for now.
+                ui.button(icon="edit") \
+                    .props("flat dense round size=sm color=stone-7 disable") \
+                    .tooltip("Editing comes in a future update — "
+                             "delete and re-capture for now")
                 ui.button(icon="hub",
                           on_click=lambda nid=note_id: _open_in_graph(nid)) \
                     .props("flat dense round size=sm color=stone-7") \
