@@ -97,6 +97,24 @@ def _load() -> Optional[dict]:
 def _save(data: dict) -> None:
     LICENSE_FILE.parent.mkdir(parents=True, exist_ok=True)
     LICENSE_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    _status_cache_invalidate()
+
+
+_status_cache: Optional[LicenseStatus] = None
+_status_cache_mtime: Optional[float] = None
+
+
+def _status_cache_invalidate() -> None:
+    global _status_cache, _status_cache_mtime
+    _status_cache = None
+    _status_cache_mtime = None
+
+
+def _license_file_mtime() -> Optional[float]:
+    try:
+        return LICENSE_FILE.stat().st_mtime
+    except OSError:
+        return None
 
 
 def get_machine_id() -> str:
@@ -113,22 +131,39 @@ def get_machine_id() -> str:
 
 
 def status() -> LicenseStatus:
-    """Pure-local check — no network. Use this on app boot to gate features."""
+    """Pure-local check — no network. Use this on app boot to gate features.
+
+    Cached in-process; invalidated by `_save` (i.e. activate/revalidate/deactivate).
+    Re-evaluated if the cached "active" status has crossed its `expires_at`.
+    """
+    global _status_cache, _status_cache_mtime
+    now = int(time.time())
+    current_mtime = _license_file_mtime()
+    cached = _status_cache
+    if cached is not None and current_mtime == _status_cache_mtime:
+        if cached.state != "active" or (cached.expires_at and cached.expires_at >= now):
+            return cached
+
     data = _load()
     if not data or not data.get("token"):
-        return LicenseStatus(state="unactivated")
-    exp = data.get("expires_at") or _parse_exp(data["token"])
-    if not exp or exp < int(time.time()):
-        return LicenseStatus(
-            state="expired",
-            license_key=data.get("license_key"),
-            expires_at=exp,
-        )
-    return LicenseStatus(
-        state="active",
-        license_key=data.get("license_key"),
-        expires_at=exp,
-    )
+        s = LicenseStatus(state="unactivated")
+    else:
+        exp = data.get("expires_at") or _parse_exp(data["token"])
+        if not exp or exp < now:
+            s = LicenseStatus(
+                state="expired",
+                license_key=data.get("license_key"),
+                expires_at=exp,
+            )
+        else:
+            s = LicenseStatus(
+                state="active",
+                license_key=data.get("license_key"),
+                expires_at=exp,
+            )
+    _status_cache = s
+    _status_cache_mtime = current_mtime
+    return s
 
 
 def activate(license_key: str, server_url: str = DEFAULT_SERVER_URL) -> LicenseStatus:

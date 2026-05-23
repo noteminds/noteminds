@@ -5,7 +5,6 @@ These live here (not in any one tab module) because almost every tab uses
 them: the brand avatar, time formatters, HTML escape, category → CSS class
 mapping, and the live VRAM chip in the header.
 """
-import asyncio
 import html as _h
 from datetime import datetime
 
@@ -50,15 +49,6 @@ def status_chip():
 
         ui.html('<span class="nm-offline-pill">OFFLINE</span>')
         vram = ui.label(model_manager.vram_info()).classes("text-stone-500")
-
-        async def refresh():
-            while True:
-                await asyncio.sleep(2)
-                try:
-                    vram.text = model_manager.vram_info()
-                except Exception:
-                    pass
-
         ui.timer(2.0, lambda: setattr(vram, "text", model_manager.vram_info()))
 
 

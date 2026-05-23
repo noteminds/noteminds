@@ -16,6 +16,7 @@ locale not configured, etc.). `recommend_model_id` accepts an injected
 `hw` dict so tests can drive it deterministically without monkey-patching
 NVML/psutil.
 """
+import functools
 import locale
 import os
 import platform
@@ -24,33 +25,19 @@ from typing import Optional
 import config
 
 
-def _detect_vram_gb() -> Optional[float]:
-    try:
-        import pynvml
-        pynvml.nvmlInit()
-        handle = pynvml.nvmlDeviceGetHandleByIndex(0)
-        mem = pynvml.nvmlDeviceGetMemoryInfo(handle)
-        return mem.total / (1024 ** 3)
-    except Exception:
-        pass
-    try:
-        import torch
-        if torch.cuda.is_available():
-            return torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)
-    except Exception:
-        pass
-    return None
-
-
-def _detect_gpu_name() -> Optional[str]:
+def _probe_nvml() -> tuple[Optional[str], Optional[float]]:
+    """Single NVML init returning (gpu_name, vram_gb). Both None if no NVIDIA driver."""
     try:
         import pynvml
         pynvml.nvmlInit()
         handle = pynvml.nvmlDeviceGetHandleByIndex(0)
         name = pynvml.nvmlDeviceGetName(handle)
-        return name.decode() if isinstance(name, bytes) else name
+        if isinstance(name, bytes):
+            name = name.decode()
+        mem = pynvml.nvmlDeviceGetMemoryInfo(handle)
+        return name, mem.total / (1024 ** 3)
     except Exception:
-        return None
+        return None, None
 
 
 def _detect_ram_gb() -> Optional[float]:
@@ -58,15 +45,7 @@ def _detect_ram_gb() -> Optional[float]:
         import psutil
         return psutil.virtual_memory().total / (1024 ** 3)
     except Exception:
-        pass
-    if hasattr(os, "sysconf"):
-        try:
-            pages = os.sysconf("SC_PHYS_PAGES")
-            page_size = os.sysconf("SC_PAGE_SIZE")
-            return pages * page_size / (1024 ** 3)
-        except (ValueError, OSError):
-            pass
-    return None
+        return None
 
 
 # Windows' locale.getlocale() returns long names like "English_United States"
@@ -104,13 +83,19 @@ def _detect_locale_lang() -> Optional[str]:
     return None
 
 
+@functools.lru_cache(maxsize=1)
 def detect_hardware() -> dict:
-    """Snapshot of host hardware + locale. Keys always present; values may be None."""
+    """Snapshot of host hardware + locale. Keys always present; values may be None.
+
+    Cached for the process lifetime — hardware doesn't change between calls,
+    and NVML init can be slow.
+    """
+    gpu_name, vram_gb = _probe_nvml()
     return {
         "os": platform.system(),
         "ram_gb": _detect_ram_gb(),
-        "vram_gb": _detect_vram_gb(),
-        "gpu_name": _detect_gpu_name(),
+        "vram_gb": vram_gb,
+        "gpu_name": gpu_name,
         "lang": _detect_locale_lang(),
     }
 
