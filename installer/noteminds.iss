@@ -10,7 +10,7 @@
 ;   "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\noteminds.iss
 ;
 ; Output: installer\Output\NoteMinds-Setup-<version>.exe (single self-extracting
-; LZMA2 archive, ~3 GB given current bundle size — expect ~50-60% compression).
+; LZMA2 archive, ~645 MB from ~2.6 GB bundle, ~25% ratio).
 ;
 ; The installer does NOT bundle the GGUF model weights (~2.3 GB). Users either:
 ;   - place Phi-3.5-mini-instruct-Q4_K_M.gguf in %USERPROFILE%\.noteminds\models

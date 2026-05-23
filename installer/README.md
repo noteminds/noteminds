@@ -9,19 +9,24 @@ wraps it into a single `NoteMinds-Setup-<version>.exe`.
    ```powershell
    .venv\Scripts\python.exe -m pip install pyinstaller
    ```
-2. **Inno Setup 6**: download from <https://jrsoftware.org/isinfo.php> and
-   install with the default path (`C:\Program Files (x86)\Inno Setup 6\`).
+2. **Inno Setup 6**: download from <https://jrsoftware.org/isinfo.php>.
+   The installer defaults to per-user install at
+   `%LOCALAPPDATA%\Programs\Inno Setup 6\` (i.e.
+   `C:\Users\<you>\AppData\Local\Programs\Inno Setup 6\`). The build
+   command below uses that path; switch to
+   `C:\Program Files (x86)\Inno Setup 6\ISCC.exe` if you picked the
+   system-wide option.
 
 ## Build
 
 From the repo root:
 
 ```powershell
-# 1. Bundle the app (5–6 GB onedir output)
+# 1. Bundle the app (~2.6 GB onedir output)
 .venv\Scripts\pyinstaller.exe noteminds.spec --noconfirm --clean
 
-# 2. Wrap into a single self-extracting installer (~3 GB after LZMA2)
-& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\noteminds.iss
+# 2. Wrap into a single self-extracting installer (~645 MB after LZMA2)
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" installer\noteminds.iss
 ```
 
 Output: `installer\Output\NoteMinds-Setup-0.2.0.exe`.
@@ -47,7 +52,7 @@ Output: `installer\Output\NoteMinds-Setup-0.2.0.exe`.
 
 ## Known size considerations
 
-The PyInstaller bundle is ~5 GB, dominated by `torch/lib/*.dll` (CUDA
+The PyInstaller bundle is ~2.6 GB, dominated by `torch/lib/*.dll` (CUDA
 runtime, cuDNN, cuBLAS — ~2.7 GB combined). We use torch only for the
 MiniLM embedder, which runs CPU-only (`device="cpu"` in
 `vector_store.py`). Switching the venv to a CPU-only torch wheel
