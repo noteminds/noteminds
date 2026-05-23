@@ -134,6 +134,26 @@ def _ensure_gguf(gguf: Path) -> None:
     print(f"Need to download: {fname}  (~2.3 GB, one-time)")
     print(f"Destination: {gguf.parent}")
 
+    # Show a hardware snapshot + recommendation so a first-run user can
+    # bail out and pick a more suitable model in Settings before sinking
+    # 2.3 GB into a download.
+    try:
+        import hardware as _hw
+        snap = _hw.detect_hardware()
+        print(f"\nDetected hardware: {_hw.hardware_summary(snap)}")
+        rec_id, rec_reason = _hw.recommend_model_id(snap)
+        if rec_id != _ACTIVE["id"] and rec_id in config.MODEL_REGISTRY:
+            rec_name = config.MODEL_REGISTRY[rec_id]["display_name"]
+            print(
+                f"Tip: {rec_name} may suit you better — {rec_reason}\n"
+                f"     To switch: cancel this download, open Settings → Model,"
+                f" pick {rec_name}, and restart."
+            )
+        else:
+            print(f"This model is recommended for your system — {rec_reason}")
+    except Exception:
+        pass
+
     if not sys.stdin.isatty():
         raise FileNotFoundError(
             f"GGUF model not found at {gguf} and no TTY for interactive download.\n"

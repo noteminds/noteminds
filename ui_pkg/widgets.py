@@ -17,8 +17,37 @@ import model_manager
 # ── Header chip ──────────────────────────────────────────────────────────────
 
 def status_chip():
-    """Live OFFLINE / VRAM badge in the header."""
+    """Live OFFLINE / VRAM badge in the header. Adds a Demo-mode pill that
+    deep-links to Settings → Account when no license is active."""
+    from ui_pkg import state as _shared
+
     with ui.row().classes("items-center gap-3 text-sm"):
+        # Demo badge — wrapped in a container that we re-render via the
+        # license observer so it disappears the moment the user activates.
+        demo_slot = ui.row().classes("items-center").style("gap:0;")
+
+        def _go_settings():
+            if _shared._activate_tab:
+                _shared._activate_tab("Settings")
+
+        def _render_demo_pill():
+            demo_slot.clear()
+            if _shared.is_demo():
+                with demo_slot:
+                    pill = ui.button(
+                        "Demo mode · Activate",
+                        icon="lock_open",
+                        on_click=_go_settings,
+                    ).props("dense unelevated color=amber-8 no-caps")
+                    pill.style(
+                        "font-size:11px;font-weight:600;"
+                        "padding:2px 10px;border-radius:999px;"
+                        "text-transform:none;"
+                    )
+
+        _shared.register_license_observer(_render_demo_pill)
+        _render_demo_pill()
+
         ui.html('<span class="nm-offline-pill">OFFLINE</span>')
         vram = ui.label(model_manager.vram_info()).classes("text-stone-500")
 
@@ -161,6 +190,44 @@ def render_related_rows(node_id: str, graph: dict, on_click,
             )
         row.on("click", lambda _e=None, _id=nb["id"]: on_click(_id))
     return len(neighbours)
+
+
+def demo_lock_card(action_label: str, hint: str) -> None:
+    """Render the standard demo-mode lock card. Called by gated tabs in lieu
+    of their mutation UI.
+
+    `action_label` describes what is blocked ("Adding notes", "Importing").
+    `hint` is the one-liner shown under the title.
+
+    The button switches to Settings → Account so the user can paste a key.
+    """
+    from ui_pkg import state as _shared
+
+    def _go_activate():
+        if _shared._activate_tab:
+            _shared._activate_tab("Settings")
+
+    with ui.element("div").classes("nm-card").style(
+        "padding:32px;text-align:center;max-width:520px;margin:32px auto;"
+    ):
+        ui.html(
+            '<div style="display:inline-flex;align-items:center;justify-content:center;'
+            'width:48px;height:48px;border-radius:50%;background:#FEF3C7;'
+            'margin-bottom:14px;">'
+            '<span class="material-icons" style="font-size:24px;color:#92400E;">lock</span>'
+            '</div>'
+            f'<div style="font-size:17px;font-weight:600;color:var(--nm-text);margin-bottom:6px;">'
+            f'{_h.escape(action_label)} is locked in demo mode</div>'
+            f'<div style="font-size:13px;color:var(--nm-text-3);line-height:1.55;margin-bottom:18px;">'
+            f'{_h.escape(hint)}</div>'
+        )
+        ui.button("Activate license", icon="key", on_click=_go_activate) \
+            .props("unelevated color=orange-9")
+        ui.html(
+            '<div style="margin-top:14px;font-size:12px;color:var(--nm-text-3);">'
+            "$29 lifetime · 3 devices · 30-day refund"
+            "</div>"
+        )
 
 
 def _graph_stat_tile_html(label: str, value: str, delta: str,

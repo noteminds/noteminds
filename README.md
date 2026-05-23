@@ -1,119 +1,93 @@
-# NoteMinds 🧠
+# NoteMinds
 
-> **Your notes. Your GPU. Zero cloud.**
-> A fully offline personal AI assistant that turns chaotic notes into structured knowledge — powered by Gemma 4 E2B running on llama.cpp.
+> **Your notes never leave your machine. Ever.**
+> An offline AI assistant for capturing, structuring, and recalling your notes — runs entirely on your GPU.
 
-[![Kaggle Gemma 4 Impact Challenge](https://img.shields.io/badge/Kaggle-Gemma%204%20Impact%20Challenge-blue)](https://www.kaggle.com)
-[![Python 3.12](https://img.shields.io/badge/python-3.12-brightgreen)](https://python.org)
-[![Model: Gemma 4 E2B](https://img.shields.io/badge/model-Gemma%204%20E2B%20Q4__K__M-orange)](https://huggingface.co/google/gemma-4-E2B-it)
+[![License: commercial](https://img.shields.io/badge/license-commercial-stone)](#license)
+[![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%2B-blue)](https://noteminds.app)
 [![Backend: llama.cpp](https://img.shields.io/badge/backend-llama.cpp-purple)](https://github.com/ggml-org/llama.cpp)
-[![GPU: 4 GB+](https://img.shields.io/badge/GPU-4%20GB%2B%20VRAM-red)](https://www.nvidia.com)
+[![Python: 3.12](https://img.shields.io/badge/python-3.12-brightgreen)](https://python.org)
 
 ---
 
-## What is NoteMinds?
+## Why NoteMinds
 
-Hundreds of millions of people take notes every day — on their phones, in notebooks, on whiteboards. Most of those notes never turn into action. Cloud AI could help, but who wants to send their personal thoughts to a remote server?
+Cloud-based AI note apps want your thoughts. Your journal entries, your tax notes, your half-formed business ideas, your medical scribbles — all uploaded to someone else's server, indexed for training, retained for "abuse detection."
 
-**NoteMinds** runs entirely on your local GPU. No API key. No subscription. No data leaves your machine. It uses **Gemma 4 E2B** — Google's edge-targeted model (4B total / 2B active parameters via MatFormer) quantized to Q4_K_M GGUF, **~3 GB VRAM** — to:
+**NoteMinds runs the model on your machine.** Your notes, voice transcriptions, photos, and chats with the assistant stay on your hard drive. The only network call the app makes is license verification — once when you activate, once every 30 days. Everything else is local.
 
-- 📝 **Categorize & structure** raw notes into 14 intelligent categories
-- 🤖 **Answer questions** about your notes ("what do I need to do today?")
-- ✅ **Create tasks & calendar events** from natural language
-- 📚 **Generate quizzes** from your study notes (Active Recall)
-- 🃏 **Spaced repetition** flashcards with SM-2 algorithm (like Anki)
-- 🧠 **Feynman Technique** evaluator — explain concepts to test understanding
-- 📊 **Learning analytics** — quiz history, retention curves, knowledge gaps
-- 🎙️ **Voice in and out** — Whisper STT (99 languages) + Kokoro TTS (`af_heart` voice)
-- 🔒 **Privacy dashboard** — proof that 0 bytes go to the internet
-- 📥 **Bulk .txt import** — drop one or many `.txt` files; each gets split on blank lines and routed through the full pipeline (categorize → tasks → schedule → notes) in one pass
+You don't have to trust us. The Privacy tab keeps a live log of every outbound call, and includes step-by-step instructions for verifying with Chrome DevTools, `netstat`, or Wireshark. If anything ever leaves the machine besides the license check, it's a bug.
 
 ---
 
-## Quick Start
+## What it does
 
-### 1. Prerequisites
-- **Python 3.12** (Kokoro requires `<3.13`; install from [python.org legacy installer](https://www.python.org/downloads/release/python-31210/))
-- NVIDIA GPU with **4+ GB VRAM** (RTX 3050 / 3060 / Steam Deck OLED — all fit)
-- CUDA 12.4 drivers
-- HuggingFace account + access to [`google/gemma-4-E2B-it`](https://huggingface.co/google/gemma-4-E2B-it) (free, instant)
-
-### 2. Set up environment
-```powershell
-# Create venv with Python 3.12
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-
-# HF login (paste your token from https://huggingface.co/settings/tokens)
-pip install huggingface-hub
-hf auth login
-
-# Install PyTorch (CUDA), Whisper, Kokoro, ChromaDB, NiceGUI, etc.
-python setup_env.py
-
-# Install llama-cpp-python with CUDA 12.4 wheel
-pip install llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cu124 --no-cache-dir
-pip install nvidia-ml-py imageio-ffmpeg
-```
-
-### 3. Download Gemma 4 E2B GGUF (~2 GB)
-```powershell
-$env:HF_HUB_DISABLE_XET=1  # Windows-only: avoid xet-protocol stalling
-hf download unsloth/gemma-4-E2B-it-GGUF gemma-4-E2B-it-Q4_K_M.gguf --local-dir .\models
-```
-
-### 4. Run
-```powershell
-python app.py
-```
-Open **http://localhost:7860** in your browser.
-
-> **First run:** model loads in ~5 seconds from disk. ~3 GB of VRAM is reserved on `cuda:0`.
+- 📝 **Capture** raw thoughts; the assistant categorizes them into 14 types (todo, meeting, idea, finance, travel, health, …), extracts dates, people, and action items.
+- 🤖 **Ask** anything about your notes in natural language — "what do I owe Sarah?", "what's coming up this week?", "what was that book about decision-making?"
+- ✅ **Tasks & calendar** populated automatically from your notes. Imported a brain-dump? The action items become a task list, the dates become events.
+- 🃏 **Study & spaced repetition** — generate flashcards from your study notes, run active-recall quizzes, track retention with the SM-2 algorithm (same as Anki).
+- 🎙️ **Voice in / out** — Whisper transcribes your speech (99 languages), Kokoro speaks responses back. All on-device.
+- 📥 **Bulk import** — drop one or many `.txt` files; each chunk is categorized, indexed, and routed into Notes / Tasks / Schedule in one pass.
+- 🔒 **Privacy dashboard** with live counters and a complete log of every outbound network call.
 
 ---
 
-## Features
+## Buy it
 
-### 🤖 Mnemo Chat
-Ask anything about your notes in natural language. Mnemo uses Gemma 4's tool-calling format to search your knowledge base, create tasks, and schedule events.
+NoteMinds is **$29 lifetime** for up to **3 devices**, with a **30-day no-questions refund**.
 
-```
-You:     "What do I need to do this week?"
-Mnemo:  Based on your todo notes, three items stand out: renew your
-         passport in three days, call the dentist about a checkup, and
-         review the monthly budget spreadsheet.
+👉 **Buy and download at [noteminds.app](https://noteminds.app)**
 
-         Sources: Travel reminders, Health, Finance
-```
+What you get:
+- A signed Windows installer (`NoteMinds-Setup-x.y.z.exe`) — one-click install, no Python or CUDA setup needed.
+- One license key, activates up to 3 of your machines.
+- Lifetime updates to the 1.x series.
+- Email support from the developer.
 
-### 📝 Note Processing
-Paste raw text → Gemma 4 categorizes, prioritizes, extracts tasks/dates/people, and stores it in ChromaDB for semantic search.
+No subscription. No telemetry. No "free tier with limits." The activated app is the full app.
 
-**14 categories:** todo · urgent · shopping · watchlist · education · meeting · contact · idea · health · finance · travel · reminder · event · reference
+### Demo mode
 
-### 📚 Education Suite
-| Feature | Description |
-|---|---|
-| Active Recall Quiz | Gemma generates questions from your study notes, evaluates answers (0–10), explains mistakes |
-| Spaced Repetition | SM-2 algorithm (same as Anki) — schedules flashcard reviews for optimal retention |
-| Feynman Technique | Explain a concept in simple terms → Gemma evaluates your understanding |
-| Study Plan | Personalized day-by-day plan based on your weak topics and schedule |
-| Anki Export | Export your flashcard deck as a .tsv file for Anki import |
-| Knowledge Gaps | Automatically detects overdue, struggling, and uncovered topics |
+Before you buy, the unactivated app runs in **demo mode**:
+- All 20 sample notes from `demo_data/sample_notes.json` are loaded read-only.
+- Chat, search, graph, and study features work against the demo data so you can feel the product.
+- Capture, import, and editing are disabled until you activate a license.
+- Zero network traffic. The app does not phone home before you buy.
 
-### 🎙️ Voice in / out
-- **Speech-to-text:** OpenAI Whisper `base` model on CPU, 99 languages, ~74 MB. Records browser audio → transcribes to text → sends to Mnemo.
-- **Text-to-speech:** Kokoro `af_heart` voice on CPU, ~82 MB. Natural female voice with paragraph-level pauses.
-- **Same voice everywhere:** `voiceover.py` is a standalone CLI that uses the same Kokoro voice, so demo videos and in-app responses sound identical.
+---
 
-### 📥 Bulk Import (.txt)
-Drop one or more `.txt` files into the **Import** tab. Every file is split on blank-line boundaries and each chunk is processed by the same pipeline manual entries use — Gemma 4 categorises, extracts tasks and dates, ChromaDB indexes the note, and time-sensitive items are auto-scheduled. A single brain-dump file materialises a categorised note set, a populated task list, and seeded calendar events in one drop. Try `demo_data/chaotic_notes.txt` to see it on a realistic mixed-content sample.
+## What runs where
 
-### 🔒 Privacy Dashboard
-Real-time counter showing every local AI call, every note processed, and **always 0 bytes sent to the internet**.
+| Component | Model / library | Hardware | Size |
+|---|---|---|---|
+| 🧠 Language model | Phi-3.5-mini-instruct Q4_K_M (default) or Qwen 2.5-3B | Local GPU | 2.3 GB |
+| 🔍 Embeddings | all-MiniLM-L6-v2 | Local CPU | 80 MB |
+| 🎙 Speech-to-text | Whisper base | Local CPU | 74 MB |
+| 🔊 Text-to-speech | Kokoro (af_heart) | Local CPU | 82 MB |
+| 🗄 Vector database | ChromaDB | Local disk | — |
+| 📁 Note storage | JSON + ChromaDB | Local disk | — |
 
-### ⚙️ Settings & Export
-Switch Kokoro voice between six available `af_*` / `bf_*` female voices, reset Mnemo conversation, and one-click export all your notes, tasks, schedule, and flashcards as a single ZIP backup.
+**Minimum:** Windows 10/11, 4 GB VRAM (RTX 3050 / 3060 / Steam Deck OLED), 8 GB RAM, ~6 GB disk space.
+
+**CPU-only fallback:** runs without a GPU, ~2–4 tok/s — usable for casual capture, slow for chat.
+
+---
+
+## Privacy commitment
+
+NoteMinds makes exactly **one type of network request: license verification.**
+
+- Once when you activate a license (sends your license key + an anonymous per-install machine ID)
+- Once every 30 days to confirm the license is still valid
+
+That's it. **No telemetry. No analytics. No usage data. No notes, voice, chat, or files — ever.**
+
+The Privacy tab shows this live:
+- A complete log of every outbound network call the app has made, with timestamp, endpoint, and result.
+- Counters for every local AI inference, note processed, transcription, and TTS call.
+- Three step-by-step audit guides (Chrome DevTools, `netstat`/`lsof`, Wireshark) you can run yourself.
+
+If you ever see a network call that isn't a license check, that's a bug — please [report it](mailto:support@noteminds.app).
 
 ---
 
@@ -128,15 +102,18 @@ Switch Kokoro voice between six available `af_*` / `bf_*` female voices, reset M
         ┌───────────────┼───────────────┐
         ▼               ▼               ▼
   MnemoAgent     note_pipeline    voice_manager
-  (agent.py)      (text → struct)  (Whisper + Kokoro)
+  (agent.py)     (text → struct)  (Whisper + Kokoro)
         │
-        ├── model_manager.py  ← llama.cpp + Gemma 4 E2B Q4_K_M (~3 GB VRAM)
-        │     n_gpu_layers=-1 (all layers on GPU)
-        │     chat_format="gemma"
+        ├── model_manager.py  ← llama.cpp + Phi-3.5-mini Q4_K_M (~2.3 GB VRAM)
+        │     n_gpu_layers=-1 (all layers on GPU when available)
+        │     chat_format="chatml" (Phi) / "qwen" (Qwen)
         │
-        ├── function_calling.py  ← 9 tools, parsed from <tool_call>{…}</tool_call>
+        ├── function_calling.py  ← 12 tools, gated for demo mode
         │     create_task │ list_tasks │ search_notes │ organize_note
-        │     extract_contacts │ summarize_topic │ create_event │ get_schedule │ start_quiz
+        │     extract_contacts │ summarize_topic │ create_event │ get_schedule
+        │     start_quiz │ prepare_for_event │ create_goal │ list_goals
+        │
+        ├── license_client.py  ← Offline-first activation + 30-day token cache
         │
         └── vector_store.py  ← ChromaDB + all-MiniLM-L6-v2 (CPU, 80 MB)
                                 semantic search across all notes
@@ -148,151 +125,131 @@ Education layer:
   analytics.py         ← matplotlib charts
 
 Privacy & scheduling:
-  privacy_monitor.py  ← Thread-safe counters, 0-bytes-to-internet proof
-  gap_detector.py     ← 4-type knowledge gap detection
-  schedule_manager.py ← Calendar with dateparser
+  privacy_monitor.py   ← Thread-safe counters + outbound network log
+  gap_detector.py      ← 4-type knowledge gap detection
+  schedule_manager.py  ← Calendar with dateparser
 
 Importers:
-  importers/apple_notes.py   ← .txt (iPhone) / .md (Mac Tahoe+)
-  importers/google_keep.py   ← Google Takeout JSON
-  importers/markdown_import.py ← Obsidian, Bear, Notion, Drafts
+  importers/markdown_import.py  ← Obsidian, Bear, Notion, Drafts
+  importers/google_keep.py      ← Google Takeout JSON
+  importers/apple_notes.py      ← .txt (iPhone) / .md (Mac Tahoe+)
 ```
-
-### Why Gemma 4 E2B + llama.cpp?
-
-| Feature | Gemma 4 E2B (this build) | Alternative |
-|---|---|---|
-| Truly offline | ✅ Open weights, GGUF on disk | ❌ API-only (GPT-4, Gemini) |
-| Function calling | ✅ Native `<tool_call>` format | ❌ Prompt-engineering hacks |
-| 4 GB GPU fits | ✅ Q4_K_M → 2–3 GB | ❌ Most LLMs need 8+ GB |
-| 128K context capability | ✅ (we use 8K for chat speed) | ❌ Most small models cap at 4K |
-| Stable on Windows + laptop GPU | ✅ llama.cpp doesn't segfault | ⚠️ transformers+bitsandbytes is fragile on Windows |
-| MatFormer (effective vs total params) | ✅ 2B active, 4B total | ❌ Dense models don't have this option |
 
 ---
 
-## Project Structure
+## Build from source
 
+NoteMinds is a Python application. If you have a license, you can also build and run it directly from source — useful for auditing or running on Linux/macOS (the official installer is Windows-only at launch).
+
+### Prerequisites
+- **Python 3.12** (Kokoro requires `<3.13` — install from [python.org legacy installer](https://www.python.org/downloads/release/python-31210/))
+- NVIDIA GPU with 4+ GB VRAM (optional — CPU works, slower)
+- CUDA 12.4 drivers (only if using GPU)
+
+### Setup
+
+```powershell
+git clone <repo-url>
+cd noteminds
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+python setup_env.py
+pip install llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cu124 --no-cache-dir
+pip install nvidia-ml-py imageio-ffmpeg
+
+python app.py
 ```
-noteminds/
-├── app.py                  # NiceGUI UI — chat, notes, study, import, privacy, settings
-├── config.py               # Constants, paths, model settings
-├── model_manager.py        # llama.cpp loader + streaming generate + tool parser
-├── voiceover.py            # Standalone Kokoro CLI for demo voice-overs
-├── agent.py                # ReAct-style Mnemo agent (chat_stream + chat)
-├── function_calling.py     # 9 tool schemas + Python implementations
-├── note_pipeline.py        # Text → structured note
-├── vision_pipeline.py      # Image → structured note (needs mmproj — see Roadmap)
-├── vector_store.py         # ChromaDB + SentenceTransformer embeddings
-├── schedule_manager.py     # Calendar events with dateparser
-├── quiz_engine.py          # Active Recall quiz + Feynman evaluation
-├── spaced_repetition.py    # SM-2 flashcards + Anki export
-├── study_plan.py           # Personalized study plan generation
-├── analytics.py            # matplotlib learning charts
-├── privacy_monitor.py      # Thread-safe privacy counters
-├── gap_detector.py         # Knowledge gap detection (4 types)
-├── voice_manager.py        # Whisper STT + Kokoro TTS (af_heart by default)
-├── setup_env.py            # One-command environment setup
-├── requirements.txt        # Package list
-├── noteminds_submission.ipynb  # Kaggle-style notebook with headless smoke demo
-├── models/
-│   └── gemma-4-E2B-it-Q4_K_M.gguf   # downloaded on first setup
-├── screenshots/            # UI screenshots for the submission
-└── demo_data/
-    └── sample_notes.json   # 20 pre-loaded notes across all categories
+
+On first run, the model downloader prompts you to fetch the active model GGUF (~2.3 GB). Then open **http://localhost:7860** in your browser.
+
+To activate a license against a local server (development), set:
+
+```powershell
+$env:NOTEMINDS_LICENSE_SERVER = "http://localhost:8000"
 ```
 
 ---
 
 ## Configuration
 
-All settings are in `config.py` and environment variables. Key options:
+All settings live in `config.py` and a handful of environment variables.
 
 | Setting | Default | Description |
 |---|---|---|
-| `LOCAL_MODEL_ID` | `google/gemma-4-E2B-it` | HF repo (informational; actual weights are the GGUF in `./models/`) |
-| `MAX_NEW_TOKENS` | `1024` | Max tokens per response |
-| `TEMPERATURE` | `0.7` | Generation temperature |
-| `NOTEMINDS_GGUF_PATH` (env) | `./models/gemma-4-E2B-it-Q4_K_M.gguf` | Path to GGUF weights |
-| `NOTEMINDS_N_CTX` (env) | `8192` | Context window in tokens (model supports up to 131072) |
-| `NOTEMINDS_N_GPU_LAYERS` (env) | `-1` | `-1` = all layers on GPU; set to `0` for CPU-only fallback |
+| `NOTEMINDS_DATA_DIR` (env) | `~/.noteminds` | Where notes, models, license, and preferences are stored |
+| `NOTEMINDS_LICENSE_SERVER` (env) | `https://license.noteminds.app` | License server URL |
+| `NOTEMINDS_N_GPU_LAYERS` (env) | `-1` | `-1` = all layers on GPU; `0` for CPU-only |
+| Active model | Phi-3.5-mini-instruct | Switch in Settings → Diagnostics → Model |
+
+User data lives entirely under `~/.noteminds/` — back that folder up and you've backed up everything.
 
 ---
 
-## Hardware Requirements
+## Hardware
 
 | GPU class | VRAM | Speed |
 |---|---|---|
 | RTX 3060 / 3050 / Steam Deck OLED | 4–6 GB | ~15–25 tok/s |
 | RTX 4070 / 3070 / 2080 | 8–12 GB | ~30–50 tok/s |
-| CPU only (`NOTEMINDS_N_GPU_LAYERS=0`) | uses RAM | ~2–4 tok/s |
-
-If you have **less than 4 GB VRAM**, set `NOTEMINDS_N_GPU_LAYERS=0` to run on CPU. Slower but works on any laptop.
+| CPU only (no GPU) | uses RAM | ~2–4 tok/s |
 
 ---
 
-## Reproducibility
+## Project layout
 
-```powershell
-# Full setup from scratch (Windows PowerShell, Python 3.12):
-git clone https://github.com/<your-username>/noteminds
-cd noteminds
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-
-pip install huggingface-hub
-hf auth login
-python setup_env.py
-pip install llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cu124 --no-cache-dir
-pip install nvidia-ml-py imageio-ffmpeg
-
-$env:HF_HUB_DISABLE_XET=1
-hf download unsloth/gemma-4-E2B-it-GGUF gemma-4-E2B-it-Q4_K_M.gguf --local-dir .\models
-
-python model_manager.py   # smoke test
-python app.py             # opens NiceGUI at :7860
 ```
-
-Expected output of `model_manager.py`:
+noteminds/
+├── app.py                    # NiceGUI entry — sidebar, tabs, header, lifecycle
+├── config.py                 # Constants, paths, model registry
+├── model_manager.py          # llama.cpp loader + streaming generate + tool parser
+├── agent.py                  # Mnemo: ReAct-style chat orchestrator
+├── function_calling.py       # 12 tool schemas + Python implementations (demo-gated)
+├── note_pipeline.py          # Raw text → structured note
+├── vision_pipeline.py        # Image → structured note (vision-capable models only)
+├── vector_store.py           # ChromaDB + SentenceTransformer embeddings
+├── schedule_manager.py       # Calendar events with dateparser
+├── quiz_engine.py            # Active Recall quiz + Feynman evaluation
+├── spaced_repetition.py      # SM-2 flashcards + Anki export
+├── analytics.py              # matplotlib learning charts
+├── privacy_monitor.py        # Counters + outbound network log
+├── voice_manager.py          # Whisper STT + Kokoro TTS
+├── license_client.py         # Offline-first license activation + token cache
+├── license_server/           # FastAPI license server (deployed separately)
+├── ui_pkg/                   # NiceGUI tabs, theme, shared widgets, state
+├── tests/                    # pytest suite — license, demo gating, network log
+├── installer/                # Inno Setup script for the Windows installer
+└── demo_data/
+    ├── sample_notes.json     # 20 pre-loaded notes across all categories
+    └── chaotic_notes.txt     # Realistic mixed-content brain-dump for import demos
 ```
-Loading gemma-4-E2B-it-Q4_K_M.gguf via llama.cpp ...
-Model loaded.  VRAM: ~3.0 / 6 GB VRAM
---- Model output ---
-Hello! I can help you organize notes, manage tasks, search your knowledge base ...
-```
-
----
-
-## Impact: Digital Equity
-
-NoteMinds makes AI-powered personal organization accessible to **anyone with a consumer GPU**:
-
-- **No subscription** — runs forever after initial setup
-- **No internet required** — works in areas with unreliable connectivity (and on planes)
-- **Privacy by design** — personal notes never leave the device
-- **Multilingual** — Gemma 4 understands and replies in many languages; Whisper STT auto-detects 99 languages; Kokoro TTS speaks English (other languages fall back to system voice via pyttsx3)
-- **Low hardware bar** — fits on a 4 GB GPU. An RTX 3050 laptop, a Steam Deck OLED, even an integrated GPU with 4 GB shared VRAM works.
-
-> "The best AI tool is one you can actually trust with your personal data."
 
 ---
 
 ## Roadmap
 
-- **First-class UI for vault importers** — parser modules for Apple Notes / Google Keep / Obsidian / Bear / Notion already exist in `importers/`. The Import tab today handles plain `.txt`; the next addition is a one-click bridge so those parsers feed into the same `process_note` flow.
-- **iPhone WiFi sync** — a previous prototype exposed a local FastAPI endpoint that an Apple Shortcut could POST notes to over LAN. That code lives in `wifi_sync.py` and is being reworked into the unified Import flow so one drop-zone accepts files, pasted text, and remote pushes interchangeably.
-- **Multimodal vision (photo notes)** — the underlying Gemma 4 E2B model supports vision via SigLIP encoder. The current llama.cpp build does not include the `mmproj-Gemma-4-E2B-Vision.gguf` adapter (~500 MB) needed for image input. Adding it is a single download + handler swap; planned for the next release.
-- **Custom voice clone** — F5-TTS / ChatterboxTTS for reading in your own voice while keeping everything offline.
-- **Cross-device sync** — optional encrypted sync between your own machines via a local LAN.
+- **macOS and Linux installers** — code is already cross-platform; just need the build/sign pipeline.
+- **First-class importers** — parser modules for Apple Notes / Google Keep / Obsidian / Bear / Notion live in `importers/`; bringing them into the Import tab UI is the next big addition.
+- **Multimodal vision (Phi-4-Vision)** — current Phi-3.5-mini is text-only; once Phi-4-Vision lands a stable GGUF + mmproj, photo notes are a single-config swap.
+- **Custom voice clone** — F5-TTS / Chatterbox for reading responses in your own voice, still on-device.
+- **Cross-device sync** — optional encrypted sync between your own machines via LAN, peer-to-peer, no cloud.
 
 ---
 
-## Screenshots
+## Support
 
-UI previews live in [`screenshots/`](screenshots/) — judge-friendly previews without needing to run a 3 GB inference stack.
+- Email: [support@noteminds.app](mailto:support@noteminds.app)
+- Bug reports: [github.com/noteminds-app/noteminds/issues](https://github.com/noteminds-app/noteminds/issues)
+- Updates: [@noteminds_app](https://x.com/noteminds_app)
 
 ---
 
 ## License
 
-[Apache 2.0](LICENSE). Gemma 4 model weights are subject to [Google's Gemma Terms of Use](https://ai.google.dev/gemma/terms).
+NoteMinds is **commercial software**. A license entitles you to install and use the app on up to 3 of your own machines.
+
+The source in this repository is published for transparency, auditing, and self-build by license holders. **Redistribution, resale, hosting NoteMinds as a service, or incorporating its source into a competing product is not permitted** without a separate commercial agreement.
+
+Third-party components retain their original licenses (Phi-3.5-mini under [Microsoft Research License](https://huggingface.co/microsoft/Phi-3.5-mini-instruct/blob/main/LICENSE); llama.cpp, NiceGUI, ChromaDB, Whisper, Kokoro under their respective open-source licenses).
+
+Full commercial terms at [noteminds.app/license](https://noteminds.app/license).

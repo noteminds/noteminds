@@ -159,7 +159,7 @@ def maybe_show_onboarding(force: bool = False):
             "text-transform:uppercase;letter-spacing:0.08em;"
             'font-weight:700;">Verified · this session</div>'
             '<div style="font-weight:700;font-size:22px;color:var(--nm-text);'
-            'letter-spacing:-0.02em;">0 bytes sent</div></div>'
+            'letter-spacing:-0.02em;">Notes stay local</div></div>'
             '<svg width="80" height="28" viewBox="0 0 80 28" '
             'style="flex-shrink:0;">'
             '<path d="M 1 14 L 79 14" stroke="#15803D" stroke-width="1.6" '
@@ -167,20 +167,20 @@ def maybe_show_onboarding(force: bool = False):
             "</div>"
             '<div style="margin-top:14px;font-size:13px;'
             'color:var(--nm-text-2);line-height:1.6;">'
-            "The Privacy tab keeps a live counter and links to three "
-            "verification methods. If you ever see a non-zero outbound, "
-            "it's a regression — and Mnemo will tell you which call did "
-            "it.</div>"
+            "The Privacy tab keeps a live counter, a log of every "
+            "outbound network call, and three verification methods you can "
+            "run yourself.</div>"
             '<div style="margin-top:10px;font-size:12.5px;'
             'color:var(--nm-text-3);line-height:1.55;">'
-            "<b>One exception:</b> a one-time license check when you "
-            "activate your key. After that, nothing else ever leaves the "
-            "machine.</div>"
+            "<b>The only outbound traffic:</b> a license check when you "
+            "activate, and once every 30 days to confirm the license is "
+            "still valid. No telemetry. No analytics. Your notes, voice, "
+            "and chat never leave the machine.</div>"
             '<blockquote style="margin:14px 0 0;padding:10px 14px;'
             "border-left:3px solid var(--nm-accent);"
             "background:var(--nm-bg-soft);border-radius:0 8px 8px 0;"
             "font-style:italic;color:var(--nm-text-2);font-size:12.5px;\">"
-            "No data ever leaves this device."
+            "Your notes never leave this device."
             '<div style="font-style:normal;font-size:11px;'
             'color:var(--nm-text-3);margin-top:4px;">— NoteMinds design '
             "principle #1</div></blockquote></div>"

@@ -18,6 +18,9 @@ _cache: dict = {}  # in-memory mirror — avoids disk read on every AI call
 
 # ── Counter ───────────────────────────────────────────────────────────────────
 
+_NETWORK_LOG_CAP = 50  # ring-buffer size — old events fall off the back
+
+
 def _empty() -> dict:
     return {
         "local_inference_calls": 0,
@@ -29,6 +32,7 @@ def _empty() -> dict:
         "flashcards_generated": 0,
         "bytes_sent_to_internet": 0,
         "api_calls_to_cloud": 0,
+        "network_events": [],  # list of {ts, endpoint, kind, status, detail}
         "session_started": datetime.now().isoformat(),
         "last_updated": datetime.now().isoformat(),
     }
@@ -79,6 +83,40 @@ def reset():
         _save(_cache)
 
 
+# ── Network log ──────────────────────────────────────────────────────────────
+#
+# Every outbound HTTP call (only license activate / revalidate, by design)
+# logs one event here. The Privacy tab renders this list as the Tier-3
+# transparency claim — users can audit exactly what NoteMinds sent and when.
+
+def record_network_call(endpoint: str, kind: str, status: str,
+                        detail: str = "") -> None:
+    """Append a network event. `kind` is one of: license_activate,
+    license_revalidate. `status` is ok / error / offline."""
+    event = {
+        "ts": datetime.now().isoformat(timespec="seconds"),
+        "endpoint": endpoint,
+        "kind": kind,
+        "status": status,
+        "detail": detail,
+    }
+    with _lock:
+        _ensure_cache()
+        events = _cache.setdefault("network_events", [])
+        events.append(event)
+        # Cap at _NETWORK_LOG_CAP — drop oldest
+        if len(events) > _NETWORK_LOG_CAP:
+            del events[: len(events) - _NETWORK_LOG_CAP]
+        _save(_cache)
+
+
+def get_network_events() -> list:
+    """Return a snapshot (newest first) of the network event log."""
+    with _lock:
+        _ensure_cache()
+        return list(reversed(_cache.get("network_events", [])))
+
+
 # ── Formatted report ──────────────────────────────────────────────────────────
 
 def _component_table() -> str:
@@ -114,8 +152,11 @@ def format_report(stats: dict) -> str:
     lines = [
         "## 🔒 Privacy Report",
         "",
-        "### 📡 Network activity: **0 bytes sent to internet**",
-        f"### ☁️ Cloud API calls: **{stats.get('api_calls_to_cloud', 0)}**",
+        "### 📡 Your notes never leave this device",
+        "*The only outbound traffic NoteMinds makes is the license check "
+        "(once on activate, once every 30 days). See Privacy → Outbound "
+        "network calls for the live log.*",
+        f"### ☁️ Cloud API calls (notes, voice, chat): **{stats.get('api_calls_to_cloud', 0)}**",
         "",
         "---",
         "### Local processing summary",
@@ -147,7 +188,7 @@ def format_badge() -> str:
         f'<div style="display:inline-flex;gap:8px;align-items:center;'
         f'background:#f0fdf4;border:1px solid #86efac;border-radius:8px;'
         f'padding:4px 12px;font-size:13px">'
-        f'<span style="color:#16a34a;font-weight:bold">🔒 100% Local</span>'
-        f'<span style="color:#6b7280">{calls} AI calls · 0 bytes to cloud</span>'
+        f'<span style="color:#16a34a;font-weight:bold">🔒 Notes stay local</span>'
+        f'<span style="color:#6b7280">{calls} AI calls · license-only outbound</span>'
         f'</div>'
     )

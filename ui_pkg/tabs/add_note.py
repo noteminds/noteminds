@@ -44,6 +44,7 @@ from ui_pkg.widgets import (
     _CAT_TO_NM,
     _PRIO_TO_NM,
     _graph_stat_tile_html,
+    demo_lock_card,
 )
 from ui_pkg.state import _graph_click_state, _voice_command_state
 
@@ -51,6 +52,27 @@ from ui_pkg.state import _graph_click_state, _voice_command_state
 
 
 def build_add_note_tab():
+    """Demo-aware wrapper. In demo mode, render the lock card instead of the
+    capture UI; re-render when the license observer fires after activation."""
+    container = ui.column().classes("w-full").style("gap:0;")
+
+    def _render():
+        container.clear()
+        with container:
+            if _shared.is_demo():
+                demo_lock_card(
+                    "Adding notes",
+                    "Demo mode shows sample notes only. Activate a license "
+                    "to capture, edit, and search your own thoughts.",
+                )
+            else:
+                _build_add_note_tab_body()
+
+    _shared.register_license_observer(_render)
+    _render()
+
+
+def _build_add_note_tab_body():
     """Port of design_handoff_noteminds_v1/prototype/tabs/add-note.jsx.
 
     Wires the existing note_pipeline.process_note + vector_store.add_note /

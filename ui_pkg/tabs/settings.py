@@ -476,9 +476,41 @@ def _build_settings_diagnostics_panel():
     # Switching models requires a process restart — the GGUF is mmapped into
     # VRAM at load() time. We persist the choice to ~/.noteminds/preferences
     # and show a clear "restart required" hint after Apply.
+    import hardware as _hw
     _registry = config.MODEL_REGISTRY
     _active_id = config.get_active_model_id()
-    _options = {mid: meta["display_name"] for mid, meta in _registry.items()}
+    _rec_id, _rec_reason = _hw.recommend_model_id()
+    _hw_summary = _hw.hardware_summary()
+
+    def _opt_label(mid: str, meta: dict) -> str:
+        base = meta["display_name"]
+        return f"{base}  ★ Recommended" if mid == _rec_id else base
+
+    _options = {mid: _opt_label(mid, meta) for mid, meta in _registry.items()}
+
+    def _desc_text_for(mid: str) -> str:
+        meta = _registry.get(mid, {})
+        body = _html_escape(meta.get("description", ""))
+        rec_line = ""
+        if mid == _rec_id:
+            rec_line = (
+                '<div style="font-size:11.5px;color:var(--nm-accent);'
+                'margin-top:6px;font-weight:600;">'
+                f'Recommended for your system — {_html_escape(_rec_reason)}'
+                '</div>'
+            )
+        elif _rec_id in _registry:
+            rec_label = _html_escape(_registry[_rec_id]["display_name"])
+            rec_line = (
+                '<div style="font-size:11.5px;color:var(--nm-text-3);'
+                'margin-top:6px;">'
+                f'Tip: {rec_label} is recommended for your system '
+                f'({_html_escape(_rec_reason)})</div>'
+            )
+        return (
+            f'<div style="font-size:12px;color:var(--nm-text-3);'
+            f'margin-top:8px;">{body}</div>{rec_line}'
+        )
 
     with ui.element("div").classes("nm-card").style("padding:20px;margin-bottom:12px;"):
         ui.html(
@@ -486,24 +518,21 @@ def _build_settings_diagnostics_panel():
             "text-transform:uppercase;letter-spacing:0.08em;"
             'font-weight:600;margin-bottom:10px;">Model</div>'
         )
+        ui.html(
+            '<div style="font-size:11.5px;color:var(--nm-text-3);'
+            'margin-bottom:10px;font-family:ui-monospace,Menlo,monospace;">'
+            f'Detected: {_html_escape(_hw_summary)}</div>'
+        )
         model_select = ui.select(
             options=_options,
             value=_active_id,
             label="Active local model",
         ).props("dense outlined").style("width:100%;max-width:480px;")
 
-        _desc_html = ui.html(
-            f'<div style="font-size:12px;color:var(--nm-text-3);'
-            f'margin-top:8px;">{_html_escape(_registry[_active_id]["description"])}</div>'
-        )
+        _desc_html = ui.html(_desc_text_for(_active_id))
 
         def _on_model_change(_e=None):
-            mid = model_select.value
-            meta = _registry.get(mid, {})
-            _desc_html.set_content(
-                f'<div style="font-size:12px;color:var(--nm-text-3);'
-                f'margin-top:8px;">{_html_escape(meta.get("description", ""))}</div>'
-            )
+            _desc_html.set_content(_desc_text_for(model_select.value))
         model_select.on("update:model-value", _on_model_change)
 
         def _apply_model():
@@ -729,6 +758,7 @@ def _build_settings_account_panel():
                                     f"License {result.state}",
                                     type="negative", position="bottom",
                                 )
+                            _shared.notify_license_changed()
                             _render()
 
                         ui.button("Check now", icon="refresh",
@@ -737,6 +767,7 @@ def _build_settings_account_panel():
 
                         def _deactivate():
                             license_client.deactivate()
+                            _shared.notify_license_changed()
                             ui.notify("License removed from this device",
                                       position="bottom")
                             _render()
@@ -768,6 +799,7 @@ def _build_settings_account_panel():
                                 f"License {result.state}",
                                 type="negative", position="bottom",
                             )
+                        _shared.notify_license_changed()
                         _render()
 
                     with ui.row().style("gap:8px;margin-top:14px;"):
@@ -809,6 +841,7 @@ def _build_settings_account_panel():
                             license_client.activate, key,
                         )
                         if result.state == "active":
+                            _shared.notify_license_changed()
                             ui.notify("License activated",
                                       position="bottom")
                         elif result.state == "network_error":
@@ -883,7 +916,7 @@ def _build_settings_about_panel():
         '<span class="material-icons" '
         'style="font-size:20px;color:var(--nm-success);">verified_user</span>'
         '<div style="font-weight:700;color:var(--nm-success);'
-        'letter-spacing:0.04em;">100% local  ·  0 cloud</div>'
+        'letter-spacing:0.04em;">Notes stay local  ·  license-only outbound</div>'
         "</div></div>"
     )
     with ui.row().classes("no-wrap").style("gap:8px;flex-wrap:wrap;"):

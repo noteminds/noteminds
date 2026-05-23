@@ -130,6 +130,14 @@ def build_privacy_tab():
     )
     counters_grid_html = ui.html("")
 
+    # ── Network log — Tier-3 transparency ──
+    ui.html(
+        '<div style="font-size:11px;color:var(--nm-text-3);'
+        "text-transform:uppercase;letter-spacing:0.08em;"
+        'font-weight:600;margin-top:8px;">Outbound network calls</div>'
+    )
+    network_log_html = ui.html("")
+
     # ── Verify it yourself section ──
     ui.html(
         '<div style="font-size:11px;color:var(--nm-text-3);'
@@ -300,17 +308,18 @@ def build_privacy_tab():
             f'font-weight:700;">Verified since boot · {_html_escape(now_label)}</div>'
             '<div style="font-size:38px;font-weight:700;color:var(--nm-text);'
             "letter-spacing:-0.03em;margin-top:4px;line-height:1;\">"
-            "0 bytes "
+            "Your notes never leave this device "
             '<span style="font-size:18px;color:var(--nm-success);'
-            'font-weight:600;">sent to the internet</span></div>'
+            'font-weight:600;">— see the log below for every outbound call</span></div>'
             '<div style="margin-top:6px;color:var(--nm-text-2);'
-            'font-size:13px;">Outbound traffic to any non-localhost host '
-            "since this process started.</div></div>"
+            'font-size:13px;">The only outbound traffic NoteMinds makes is '
+            "license verification (once on activate, once every 30 days). "
+            "Notes, voice, chat, and files — never.</div></div>"
             '<div style="flex-shrink:0;">'
             f"{spark}"
             '<div style="font-size:11px;color:var(--nm-success);'
             'text-align:center;margin-top:4px;font-weight:600;">'
-            "flat at zero</div></div></div></div>"
+            "notes stay local</div></div></div></div>"
         )
 
     def _tile_html(label: str, value: str, delta: str, icon: str,
@@ -402,6 +411,74 @@ def build_privacy_tab():
         ])
         counters_grid_html.set_content(
             '<div class="nm-stats-grid">' + tiles_html + "</div>"
+        )
+
+        network_log_html.set_content(_render_network_log())
+
+    def _render_network_log() -> str:
+        events = privacy_monitor.get_network_events()
+        if not events:
+            return (
+                '<div class="nm-card" style="padding:16px 18px;">'
+                '<div style="display:flex;align-items:center;gap:10px;">'
+                '<span class="material-icons" style="color:var(--nm-success);'
+                'font-size:18px;">verified</span>'
+                '<div>'
+                '<div style="font-size:13px;font-weight:600;color:var(--nm-text);">'
+                "Zero outbound calls since install</div>"
+                '<div style="font-size:12px;color:var(--nm-text-3);">'
+                "Activate a license, or trigger Check now in Settings → Account, "
+                "to see what a network call looks like."
+                "</div></div></div></div>"
+            )
+
+        KIND_LABEL = {
+            "license_activate": "Activate license",
+            "license_revalidate": "Revalidate license",
+        }
+        STATUS_STYLE = {
+            "ok": ("#D1FAE5", "var(--nm-success)"),
+            "error": ("#FEE2E2", "#991B1B"),
+            "offline": ("#FEF3C7", "#92400E"),
+        }
+
+        rows = []
+        for ev in events[:20]:
+            bg, fg = STATUS_STYLE.get(ev.get("status", ""), ("#F3F4F6", "var(--nm-text-3)"))
+            kind = KIND_LABEL.get(ev.get("kind", ""), ev.get("kind", "—"))
+            detail = ev.get("detail", "")
+            detail_html = (
+                f'<span style="color:var(--nm-text-3);font-size:12px;">'
+                f' · {_html_escape(detail)}</span>' if detail else ''
+            )
+            rows.append(
+                '<div style="display:grid;'
+                'grid-template-columns:140px 1fr 80px;'
+                'gap:12px;padding:10px 14px;'
+                'border-bottom:1px solid var(--nm-border);align-items:center;">'
+                f'<div style="font-family:ui-monospace,monospace;font-size:12px;'
+                f'color:var(--nm-text-3);">{_html_escape(ev.get("ts", ""))}</div>'
+                f'<div style="font-size:13px;color:var(--nm-text);">'
+                f'<strong>{_html_escape(kind)}</strong> '
+                f'<span style="color:var(--nm-text-3);font-family:ui-monospace,monospace;'
+                f'font-size:12px;">{_html_escape(ev.get("endpoint", ""))}</span>'
+                f'{detail_html}</div>'
+                f'<div style="text-align:right;">'
+                f'<span style="padding:2px 8px;border-radius:999px;'
+                f'background:{bg};color:{fg};font-size:11px;font-weight:600;'
+                f'text-transform:uppercase;">{_html_escape(ev.get("status", ""))}</span>'
+                f'</div></div>'
+            )
+
+        return (
+            '<div class="nm-card" style="padding:0;overflow:hidden;">'
+            '<div style="padding:10px 14px;background:var(--nm-bg-soft);'
+            'font-size:11px;color:var(--nm-text-3);'
+            'text-transform:uppercase;letter-spacing:0.06em;font-weight:600;">'
+            f'{len(events)} event{"" if len(events)==1 else "s"} total · '
+            f'showing latest {min(20, len(events))}</div>'
+            + "".join(rows) +
+            '</div>'
         )
 
     render_stats()

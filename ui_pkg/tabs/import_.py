@@ -44,6 +44,7 @@ from ui_pkg.widgets import (
     _CAT_TO_NM,
     _PRIO_TO_NM,
     _graph_stat_tile_html,
+    demo_lock_card,
 )
 from ui_pkg.state import _graph_click_state, _voice_command_state
 
@@ -51,6 +52,26 @@ from ui_pkg.state import _graph_click_state, _voice_command_state
 
 
 def build_import_tab():
+    """Demo-aware wrapper. Import is fully locked in demo mode."""
+    container = ui.column().classes("w-full").style("gap:0;")
+
+    def _render():
+        container.clear()
+        with container:
+            if _shared.is_demo():
+                demo_lock_card(
+                    "Bulk import",
+                    "Importing files would write to your local note store. "
+                    "Activate a license to ingest your own notes.",
+                )
+            else:
+                _build_import_tab_body()
+
+    _shared.register_license_observer(_render)
+    _render()
+
+
+def _build_import_tab_body():
     """Bulk-import notes from one or more .txt files.
 
     Each uploaded file is split on blank-line boundaries; every chunk runs

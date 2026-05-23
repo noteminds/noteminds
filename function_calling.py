@@ -13,8 +13,28 @@ from pathlib import Path
 from typing import Optional
 
 import config
+import license_client
 from repositories import GoalsRepository
 from schemas import Note
+
+
+def _demo_gate(fn, label: str):
+    """Wrap a mutating tool so it refuses in demo mode.
+
+    The refusal string is returned to the model so the assistant can tell the
+    user why nothing happened. License is checked per-call, not at registry
+    build time, so activation takes effect immediately.
+    """
+    def wrapper(**kwargs):
+        if not license_client.status().is_active:
+            return (
+                f"[Demo mode] {label} is disabled. "
+                "Tell the user they need to activate a NoteMinds license "
+                "(Settings → Account) before this action will work."
+            )
+        return fn(**kwargs)
+    wrapper.__name__ = getattr(fn, "__name__", "demo_gated") + "_gated"
+    return wrapper
 
 
 def _trigger_graph_rebuild() -> None:
@@ -1145,16 +1165,16 @@ def make_registry(vector_store=None, note_pipeline=None, model_generate=None) ->
         )
 
     return {
-        "create_task": _create_task,
+        "create_task": _demo_gate(_create_task, "Creating tasks"),
         "search_notes": _search_notes,
-        "organize_note": _organize_note,
+        "organize_note": _demo_gate(_organize_note, "Saving notes"),
         "extract_contacts": _extract_contacts,
         "summarize_topic": _summarize_topic,
-        "create_event": create_event,
+        "create_event": _demo_gate(create_event, "Creating calendar events"),
         "get_schedule": get_schedule,
         "list_tasks": list_tasks,
         "start_quiz": _start_quiz,
         "prepare_for_event": _prepare_for_event,
-        "create_goal": _create_goal,
+        "create_goal": _demo_gate(_create_goal, "Creating goals"),
         "list_goals": _list_goals,
     }

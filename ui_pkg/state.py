@@ -13,6 +13,7 @@ from typing import Optional
 
 import config
 import json
+import license_client
 import model_manager
 import note_pipeline
 import spaced_repetition as srs
@@ -54,6 +55,39 @@ _voice_command_state: dict = {"transcript": "", "command": "", "version": 0}
 # Settings "Re-show welcome tour" button switch tabs without holding a
 # reference to the local `tabs` element.
 _activate_tab = None
+
+
+# ── License / demo gating ────────────────────────────────────────────────────
+#
+# Demo mode is the default state until the user activates a license. Gated
+# tabs (Add Note, Import, Photo, Quick Capture, chat write-tools) call
+# `is_demo()` at build time and `register_license_observer()` so they can
+# re-render when the Settings → Account flow activates or deactivates.
+
+_license_observers: list = []
+
+
+def is_demo() -> bool:
+    """True when no active license — gated mutations should be disabled."""
+    return not license_client.status().is_active
+
+
+def register_license_observer(fn) -> None:
+    """Tabs register a no-arg callback that rebuilds their UI when license
+    state changes. Safe to call multiple times — duplicates are filtered."""
+    if fn not in _license_observers:
+        _license_observers.append(fn)
+
+
+def notify_license_changed() -> None:
+    """Settings calls this after activate / deactivate / revalidate so gated
+    tabs re-render. Observer failures are swallowed — one broken tab must not
+    break the rest."""
+    for fn in list(_license_observers):
+        try:
+            fn()
+        except Exception as e:
+            print(f"license observer failed: {e}")
 
 
 # ── Helpers ──────────────────────────────────────────────────────────────────

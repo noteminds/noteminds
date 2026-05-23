@@ -66,9 +66,9 @@ WELCOME_TEXT = (
 def _welcome_meta() -> str:
     try:
         m = config.get_active_model()
-        return f"model: {m['display_name']}  ·  ~{m.get('vram_gb_min', 4)} GB VRAM  ·  100% local"
+        return f"model: {m['display_name']}  ·  ~{m.get('vram_gb_min', 4)} GB VRAM  ·  runs on your GPU"
     except Exception:
-        return "100% local"
+        return "runs on your GPU"
 
 WELCOME_META = _welcome_meta()
 

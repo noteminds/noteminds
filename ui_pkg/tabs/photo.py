@@ -44,6 +44,7 @@ from ui_pkg.widgets import (
     _CAT_TO_NM,
     _PRIO_TO_NM,
     _graph_stat_tile_html,
+    demo_lock_card,
 )
 from ui_pkg.state import _graph_click_state, _voice_command_state
 
@@ -51,6 +52,26 @@ from ui_pkg.state import _graph_click_state, _voice_command_state
 
 
 def build_photo_tab():
+    """Demo-aware wrapper. Photo capture is locked in demo mode."""
+    container = ui.column().classes("w-full").style("gap:0;")
+
+    def _render():
+        container.clear()
+        with container:
+            if _shared.is_demo():
+                demo_lock_card(
+                    "Photo capture",
+                    "Activate a license to turn whiteboard photos and "
+                    "handwriting into structured notes.",
+                )
+            else:
+                _build_photo_tab_body()
+
+    _shared.register_license_observer(_render)
+    _render()
+
+
+def _build_photo_tab_body():
     """Port of design_handoff_noteminds_v1/prototype/tabs/photo.jsx.
 
     Empty state = 360 px dashed drop-zone (coral on drag-over).

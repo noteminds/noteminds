@@ -36,6 +36,17 @@ import requests
 
 from config import DATA_DIR
 
+
+def _log_network(endpoint: str, kind: str, status: str, detail: str = "") -> None:
+    """Best-effort hook into privacy_monitor. Failures are swallowed — the
+    network log is for transparency, not correctness, and license_client must
+    never fail because logging is broken."""
+    try:
+        import privacy_monitor
+        privacy_monitor.record_network_call(endpoint, kind, status, detail)
+    except Exception:
+        pass
+
 LICENSE_FILE = DATA_DIR / "license.json"
 DEFAULT_SERVER_URL = os.environ.get(
     "NOTEMINDS_LICENSE_SERVER", "https://license.noteminds.app"
@@ -123,14 +134,18 @@ def status() -> LicenseStatus:
 def activate(license_key: str, server_url: str = DEFAULT_SERVER_URL) -> LicenseStatus:
     """Exchange a license key for an offline token via the license server."""
     machine_id = get_machine_id()
+    endpoint = f"{server_url.rstrip('/')}/activate"
     try:
         r = requests.post(
-            f"{server_url.rstrip('/')}/activate",
+            endpoint,
             json={"license_key": license_key.strip(), "machine_id": machine_id},
             timeout=REQUEST_TIMEOUT,
         )
     except requests.RequestException as e:
+        _log_network(endpoint, "license_activate", "offline", str(e)[:120])
         return LicenseStatus(state="network_error", detail=str(e))
+    _log_network(endpoint, "license_activate",
+                 "ok" if r.ok else "error", f"HTTP {r.status_code}")
 
     if r.status_code == 404:
         return LicenseStatus(state="unactivated", detail="unknown_license_key")
@@ -165,19 +180,23 @@ def revalidate(server_url: str = DEFAULT_SERVER_URL) -> LicenseStatus:
     if not data or not data.get("token"):
         return LicenseStatus(state="unactivated")
 
+    endpoint = f"{server_url.rstrip('/')}/revalidate"
     try:
         r = requests.post(
-            f"{server_url.rstrip('/')}/revalidate",
+            endpoint,
             json={"token": data["token"]},
             timeout=REQUEST_TIMEOUT,
         )
     except requests.RequestException as e:
+        _log_network(endpoint, "license_revalidate", "offline", str(e)[:120])
         return LicenseStatus(
             state="network_error",
             license_key=data.get("license_key"),
             expires_at=data.get("expires_at"),
             detail=str(e),
         )
+    _log_network(endpoint, "license_revalidate",
+                 "ok" if r.ok else "error", f"HTTP {r.status_code}")
 
     if r.status_code == 401:
         # Token rejected — could be tampering or just expired past grace.

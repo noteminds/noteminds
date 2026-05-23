@@ -9,9 +9,10 @@ import json
 from pathlib import Path
 from typing import Optional
 
-from nicegui import ui
+from nicegui import ui, app as ng_app
 
 import config
+import license_client
 import note_pipeline
 import privacy_monitor
 import ui_pkg.routes  # noqa: F401 — registers /_nm/* FastAPI routes as a side effect
@@ -334,7 +335,18 @@ def _build_quick_capture():
     # dialog. Skips when the user is already typing into the dialog's own
     # textarea (it has autofocus) so the shortcut can also be used to close
     # it via Esc. Also wires the FAB click to the same open path.
-    ui.on("nm_quick_capture_open", lambda _e: dialog.open())
+    def _open_quick_capture(_e=None):
+        if _state.is_demo():
+            if _state._activate_tab:
+                _state._activate_tab("Settings")
+            ui.notify(
+                "Activate a license to capture your own notes",
+                type="warning", position="bottom",
+            )
+            return
+        dialog.open()
+
+    ui.on("nm_quick_capture_open", _open_quick_capture)
     ui.add_body_html(
         '<script>'
         '(function(){'
@@ -354,6 +366,39 @@ def _build_quick_capture():
         '})();'
         '</script>'
     )
+
+
+# ── Background license revalidation ──────────────────────────────────────────
+#
+# Token TTL is 30 days; license_client.should_revalidate() is True once the
+# local token is within ~5 days of expiry. We tick every 6 hours so a user who
+# leaves the app open across that window picks up a fresh token silently. A
+# dead license server or no connection is non-fatal — the worker just retries
+# next tick, and the UI keeps working until the token actually expires.
+
+_REVALIDATE_TICK_SECONDS = 6 * 3600
+
+
+async def _revalidate_worker():
+    # First tick: small delay so the worker doesn't race with init_backend.
+    await asyncio.sleep(60)
+    while True:
+        try:
+            if license_client.should_revalidate():
+                result = await asyncio.to_thread(license_client.revalidate)
+                if result.state == "active":
+                    print(f"[license] silent revalidate OK "
+                          f"(expires_at={result.expires_at})")
+                    _state.notify_license_changed()
+                else:
+                    print(f"[license] revalidate returned {result.state}: "
+                          f"{result.detail}")
+        except Exception as e:
+            print(f"[license] revalidate worker error: {e}")
+        await asyncio.sleep(_REVALIDATE_TICK_SECONDS)
+
+
+ng_app.on_startup(lambda: asyncio.create_task(_revalidate_worker()))
 
 
 # ── Entry point ──────────────────────────────────────────────────────────────
