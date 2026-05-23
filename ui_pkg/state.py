@@ -31,6 +31,35 @@ _vector_store: Optional[NoteVectorStore] = None
 _deck: Optional[srs.CardDeck] = None
 _user_facts: Optional[UserFactsStore] = None
 
+
+# ── Startup progress (read by splash page) ───────────────────────────────────
+# Mutated in place by init_backend(); the splash page polls get_init_state()
+# every ~300ms via a NiceGUI timer and reloads itself when done becomes True.
+# A non-None error puts the splash into an actionable error state with a
+# Restart button — we never crash silently into a half-rendered main UI.
+
+_init_state = {
+    "label": "Starting NoteMinds…",
+    "progress": 0,           # 0-100, for the linear progress bar
+    "phase": "starting",     # machine-readable: starting | loading_model |
+                             # loading_vectors | loading_agent | ready | error
+    "error": None,           # str shown in splash if init failed
+    "done": False,           # set True only after every step succeeds
+}
+
+
+def get_init_state() -> dict:
+    """Snapshot of init progress for the splash page. Returns a copy so
+    the caller can't mutate the live dict accidentally."""
+    return dict(_init_state)
+
+
+def _set_init(label: str, progress: int, phase: str | None = None) -> None:
+    _init_state["label"] = label
+    _init_state["progress"] = progress
+    if phase is not None:
+        _init_state["phase"] = phase
+
 # Hook registered by the Graph tab once built so other tabs (Add Note, Import,
 # Delete) can request a rebuild after they mutate the vector store.
 # Stays None until the Graph tab has been built at least once.
@@ -103,47 +132,73 @@ def model_generate(messages, tools=None, images=None, max_new_tokens=None,
 # ── Backend initialization ──────────────────────────────────────────────────
 
 def init_backend() -> None:
-    """Load model, vector store, deck, agent. Called once at startup."""
+    """Load model, vector store, deck, agent. Called once at startup.
+
+    Runs in a background thread (see app.py's on_startup hook) so the splash
+    page can render immediately while heavy work — Phi load (~10-30s on GPU,
+    minutes on CPU), embedding model, vector store warm-up — happens off the
+    event loop. Updates `_init_state` at every phase; any exception is
+    captured into `_init_state['error']` so the splash can show it instead of
+    leaving the user staring at a frozen progress bar.
+    """
     global _agent, _vector_store, _deck, _user_facts
 
     print("\n=== NoteMinds (NiceGUI) starting up ===")
-    # Restore voice preference saved by the Settings tab.
-    voice_manager.load_persisted_voice()
-    model_manager.load()
+    try:
+        _set_init("Loading voice preferences…", 3, phase="starting")
+        voice_manager.load_persisted_voice()
 
-    print("Loading embedding model (all-MiniLM-L6-v2)...")
-    _vector_store = NoteVectorStore()
+        _set_init("Loading language model… (first run may take a minute)",
+                  10, phase="loading_model")
+        model_manager.load()
 
-    _deck = srs.CardDeck()
+        _set_init("Loading embedding model…", 55, phase="loading_vectors")
+        print("Loading embedding model (all-MiniLM-L6-v2)...")
+        _vector_store = NoteVectorStore()
 
-    # Reuses NoteVectorStore's client + embedder so MiniLM isn't loaded twice.
-    _user_facts = UserFactsStore(
-        chroma_client=_vector_store.client,
-        embedder=_vector_store.embedder,
-    )
+        _set_init("Loading study deck…", 70)
+        _deck = srs.CardDeck()
 
-    if _vector_store.notes_col.count() == 0 and config.SAMPLE_NOTES_FILE.exists():
-        try:
-            print("Loading sample notes for demo...")
-            notes = json.loads(config.SAMPLE_NOTES_FILE.read_text(encoding="utf-8"))
-            _vector_store.load_sample_notes(notes)
-        except Exception as e:
-            print(f"WARNING: Could not load sample notes ({e}).")
-
-    note_pipeline_wrapper = type("P", (), {"process_note": staticmethod(
-        lambda raw, source="ui": note_pipeline.process_note(
-            raw, source=source, model_generate=model_generate, vector_store=None
+        _set_init("Loading user facts…", 78)
+        # Reuses NoteVectorStore's client + embedder so MiniLM isn't loaded twice.
+        _user_facts = UserFactsStore(
+            chroma_client=_vector_store.client,
+            embedder=_vector_store.embedder,
         )
-    )})()
-    registry = make_registry(
-        vector_store=_vector_store,
-        model_generate=model_generate,
-        note_pipeline=note_pipeline_wrapper,
-    )
-    _agent = MnemoAgent(
-        vector_store=_vector_store,
-        function_registry=registry,
-        user_facts=_user_facts,
-    )
 
-    print("\nOpen UI:       http://localhost:7860\n")
+        if _vector_store.notes_col.count() == 0 and config.SAMPLE_NOTES_FILE.exists():
+            _set_init("Loading sample notes…", 85)
+            try:
+                print("Loading sample notes for demo...")
+                notes = json.loads(config.SAMPLE_NOTES_FILE.read_text(encoding="utf-8"))
+                _vector_store.load_sample_notes(notes)
+            except Exception as e:
+                # Non-fatal: app works without the demo notes.
+                print(f"WARNING: Could not load sample notes ({e}).")
+
+        _set_init("Initializing assistant…", 92, phase="loading_agent")
+        note_pipeline_wrapper = type("P", (), {"process_note": staticmethod(
+            lambda raw, source="ui": note_pipeline.process_note(
+                raw, source=source, model_generate=model_generate, vector_store=None
+            )
+        )})()
+        registry = make_registry(
+            vector_store=_vector_store,
+            model_generate=model_generate,
+            note_pipeline=note_pipeline_wrapper,
+        )
+        _agent = MnemoAgent(
+            vector_store=_vector_store,
+            function_registry=registry,
+            user_facts=_user_facts,
+        )
+
+        _set_init("Ready", 100, phase="ready")
+        _init_state["done"] = True
+        print("\nNoteMinds ready.\n")
+    except Exception as e:
+        import traceback
+        _init_state["phase"] = "error"
+        _init_state["error"] = str(e) or e.__class__.__name__
+        print(f"\n[noteminds] init_backend failed: {e}")
+        traceback.print_exception(type(e), e, e.__traceback__)

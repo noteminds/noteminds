@@ -57,6 +57,16 @@ def main_page():
     # Segoe UI on Windows, Roboto on Android) are visually close to Inter.
     ui.add_head_html(NOTEMINDS_HEAD_HTML)
 
+    # If backend init hasn't finished, render the splash and stop. The splash
+    # polls _init_state and reloads this page when done becomes True, at which
+    # point the rest of main_page (tabs, header, etc.) builds against a fully
+    # initialised _state. Without this gate we'd build tabs referencing
+    # _agent / _vector_store before they exist.
+    if not _state.get_init_state()["done"]:
+        from ui_pkg.splash import render_splash
+        render_splash()
+        return
+
     # Header bar — brand mark + wordmark + tagline + live status pills
     with ui.header().classes("nm-header").style(
         "padding: 12px 24px; min-height: 56px;"
@@ -401,10 +411,18 @@ async def _revalidate_worker():
 ng_app.on_startup(lambda: asyncio.create_task(_revalidate_worker()))
 
 
+# Run init_backend in a background thread once the server is up so the splash
+# page can render immediately. The previous design called init_backend() before
+# ui.run(), which meant Phi load (~10-30s on GPU, longer on CPU) blocked the
+# entire startup with no visual feedback — the user just stared at a console.
+ng_app.on_startup(
+    lambda: asyncio.create_task(asyncio.to_thread(init_backend))
+)
+
+
 # ── Entry point ──────────────────────────────────────────────────────────────
 
 if __name__ in {"__main__", "__mp_main__"}:
-    init_backend()
     ui.run(
         host="0.0.0.0",
         port=7860,
