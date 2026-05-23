@@ -3,7 +3,7 @@
 > **Your notes never leave your machine. Ever.**
 > An offline AI assistant for capturing, structuring, and recalling your notes — runs entirely on your GPU.
 
-[![License: commercial](https://img.shields.io/badge/license-commercial-stone)](#license)
+[![License: FSL-1.1-ALv2](https://img.shields.io/badge/license-FSL--1.1--ALv2-stone)](LICENSE)
 [![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%2B-blue)](https://noteminds.app)
 [![Backend: llama.cpp](https://img.shields.io/badge/backend-llama.cpp-purple)](https://github.com/ggml-org/llama.cpp)
 [![Python: 3.12](https://img.shields.io/badge/python-3.12-brightgreen)](https://python.org)
@@ -246,10 +246,14 @@ noteminds/
 
 ## License
 
-NoteMinds is **commercial software**. A license entitles you to install and use the app on up to 3 of your own machines.
+NoteMinds source is released under the [**Functional Source License v1.1**](LICENSE) with an Apache 2.0 Future License (FSL-1.1-ALv2). In short:
 
-The source in this repository is published for transparency, auditing, and self-build by license holders. **Redistribution, resale, hosting NoteMinds as a service, or incorporating its source into a competing product is not permitted** without a separate commercial agreement.
+- **You can** read, modify, and self-build the source for your own use; run it internally; use it for research, education, or evaluation; offer professional services around it that don't compete with NoteMinds.
+- **You can't** redistribute it, resell it, host it as a service, or build a competing product from it — without a separate commercial agreement.
+- **In two years** each released version automatically becomes Apache 2.0. No bait-and-switch — the open-source fallback is baked into the license itself.
+
+A paid license is what entitles you to run the official NoteMinds app on up to 3 of your own machines (the activation gate enforced by the app). The FSL above governs the source code itself.
 
 Third-party components retain their original licenses (Phi-3.5-mini under [Microsoft Research License](https://huggingface.co/microsoft/Phi-3.5-mini-instruct/blob/main/LICENSE); llama.cpp, NiceGUI, ChromaDB, Whisper, Kokoro under their respective open-source licenses).
 
-Full commercial terms at [noteminds.app/license](https://noteminds.app/license).
+Full commercial terms and FAQ at [noteminds.app/license](https://noteminds.app/license).
