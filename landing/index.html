@@ -1,0 +1,1006 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NoteMinds — Local AI for your notes</title>
+<meta name="description" content="A Windows note-taking app with a local AI assistant. Chat with your notes, search by meaning, transcribe meetings — entirely on your machine. $29 lifetime, launching June 16, 2026.">
+<meta property="og:title" content="NoteMinds — Local AI for your notes">
+<meta property="og:description" content="The notebook that thinks on your machine.">
+<meta property="og:url" content="https://noteminds.app">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#F5F4ED">
+<link rel="canonical" href="https://noteminds.app/">
+<link rel="icon" type="image/svg+xml" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="%23C96442"/><path d="M 12 50 L 12 22 Q 12 14 20 14 Q 26 14 30 22 L 32 26 L 34 22 Q 38 14 44 14 Q 52 14 52 22 L 52 50" fill="none" stroke="%23F5F4ED" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>'>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ---------- Tokens ---------- */
+:root{
+  --coral:#C96442;
+  --coral-deep:#A04D31;
+  --coral-soft:rgba(201,100,66,0.10);
+  --cream:#F5F4ED;
+  --bg-2:#FAF8F1;
+  --paper:#FFFFFF;
+  --ink:#3D3929;
+  --ink-2:#6E6855;
+  --ink-3:#857F70;
+  --ink-4:#B5AE9C;
+  --border:#ECEAE0;
+  --border-2:#E0DCCC;
+  --editorial:#2A261C;
+  --success:#15803D;
+  --warn:#B45309;
+
+  --sans:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+
+/* ---------- Base ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;padding:0}
+body{
+  background:var(--cream);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:14.5px;
+  line-height:1.55;
+  font-feature-settings:"ss01","ss02";
+  letter-spacing:-0.011em;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;
+}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--coral);outline-offset:2px;border-radius:6px}
+
+.container{
+  width:100%;
+  max-width:1120px;
+  margin:0 auto;
+  padding:0 24px;
+}
+
+/* ---------- Type ---------- */
+.eyebrow{
+  font-family:var(--mono);
+  font-size:11px;
+  line-height:1;
+  font-weight:500;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--coral);
+}
+.label{
+  font-family:var(--sans);
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--coral);
+}
+.display{
+  font-size:56px;
+  line-height:60px;
+  font-weight:800;
+  letter-spacing:-0.04em;
+  color:var(--ink);
+  margin:0;
+}
+h1.section-h{
+  font-size:36px;
+  line-height:42px;
+  font-weight:700;
+  letter-spacing:-0.03em;
+  margin:0;
+}
+h2.section-h{
+  font-size:24px;
+  line-height:29px;
+  font-weight:700;
+  letter-spacing:-0.025em;
+  margin:0;
+}
+h3{
+  font-size:18px;
+  line-height:23px;
+  font-weight:600;
+  letter-spacing:-0.02em;
+  margin:0;
+  color:var(--ink);
+}
+p{margin:0}
+.body{font-size:14.5px;line-height:22.5px;color:var(--ink-2)}
+.small{font-size:12px;line-height:18px;font-weight:500;color:var(--ink-3)}
+.mono{font-family:var(--mono);font-weight:500}
+
+/* ---------- Mark ---------- */
+.mark{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--coral);
+  border-radius:14px;
+  width:64px;height:64px;
+  flex:none;
+}
+.mark--32{width:32px;height:32px;border-radius:7px}
+.mark--22{width:22px;height:22px;border-radius:6px}
+.mark--28{width:28px;height:28px;border-radius:6px}
+.mark--44{width:44px;height:44px;border-radius:10px}
+.mark--72{width:72px;height:72px;border-radius:16px}
+.mark svg{width:78%;height:78%}
+/* tile variant for "How it works" */
+.tile{
+  width:44px;height:44px;
+  background:var(--bg-2);
+  border-radius:10px;
+  display:inline-flex;align-items:center;justify-content:center;
+  flex:none;
+  border:1px solid var(--border);
+}
+.tile svg{width:62%;height:62%;color:var(--coral)}
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:14px 24px;
+  border-radius:10px;
+  font-weight:600;
+  font-size:15px;
+  letter-spacing:-0.011em;
+  background:var(--coral);
+  color:var(--cream);
+  transition:transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  box-shadow:0 1px 2px rgba(201,100,66,0.25);
+  white-space:nowrap;
+}
+.btn:hover{
+  background:var(--coral-deep);
+  transform:translateY(-1px);
+  box-shadow:0 6px 16px rgba(201,100,66,0.22), 0 1px 2px rgba(201,100,66,0.25);
+}
+.btn:active{transform:translateY(0)}
+.btn--sm{padding:10px 16px;font-size:14px;border-radius:9px}
+.btn--lg{padding:16px 28px;font-size:16px;border-radius:11px}
+.btn--ghost{
+  background:transparent;
+  color:var(--ink);
+  box-shadow:none;
+}
+.btn--ghost:hover{background:var(--coral-soft);box-shadow:none}
+
+/* ---------- Nav ---------- */
+.nav{
+  position:sticky;
+  top:0;
+  z-index:50;
+  height:64px;
+  background:rgba(245,244,237,0.78);
+  backdrop-filter:blur(12px) saturate(180%);
+  -webkit-backdrop-filter:blur(12px) saturate(180%);
+  border-bottom:1px solid transparent;
+  transition:border-color 200ms ease, background-color 200ms ease;
+}
+.nav.scrolled{
+  border-bottom-color:var(--border);
+  background:rgba(245,244,237,0.88);
+}
+.nav .container{
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+}
+.lockup{display:flex;align-items:center;gap:10px}
+.wordmark{
+  font-family:var(--sans);
+  font-weight:700;
+  font-size:18px;
+  letter-spacing:-0.02em;
+  color:var(--ink);
+}
+.nav .nav-links{
+  display:flex;
+  align-items:center;
+  gap:28px;
+}
+.nav .nav-links a{
+  font-size:14px;
+  font-weight:500;
+  color:var(--ink-2);
+  transition:color 120ms ease;
+}
+.nav .nav-links a:hover{color:var(--ink)}
+.nav-right{display:flex;align-items:center;gap:24px}
+
+/* ---------- Hero ---------- */
+.hero{
+  padding:72px 0 88px;
+  position:relative;
+}
+.hero-grid{
+  display:grid;
+  grid-template-columns:1.05fr 1fr;
+  gap:64px;
+  align-items:center;
+}
+.hero .display{margin-top:14px}
+.hero .subhead{
+  margin-top:20px;
+  max-width:540px;
+  font-size:18px;
+  line-height:28px;
+  letter-spacing:-0.015em;
+  color:var(--ink-2);
+}
+.hero-cta{
+  margin-top:32px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:10px;
+}
+.hero-cta .small{color:var(--ink-3)}
+
+/* hero mockup window */
+.mockup{
+  background:var(--paper);
+  border:1px solid var(--border);
+  border-radius:24px;
+  box-shadow:0 12px 32px rgba(61,57,41,0.06);
+  overflow:hidden;
+  transform:translateY(0);
+  will-change:transform;
+}
+.mockup-titlebar{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:12px 16px;
+  border-bottom:1px solid var(--border);
+  background:var(--bg-2);
+}
+.mockup-titlebar .dot{
+  width:10px;height:10px;border-radius:50%;background:var(--ink-4);
+}
+.mockup-titlebar .title{
+  margin-left:14px;
+  font-family:var(--mono);
+  font-size:11px;
+  color:var(--ink-3);
+  letter-spacing:0.04em;
+}
+.mockup-body{
+  display:grid;
+  grid-template-columns:180px 1fr 240px;
+  min-height:360px;
+}
+.mockup-side{
+  border-right:1px solid var(--border);
+  padding:16px 12px;
+  background:var(--bg-2);
+}
+.side-eyebrow{
+  font-family:var(--mono);
+  font-size:10px;
+  color:var(--ink-3);
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  padding:0 8px 10px;
+}
+.side-row{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 8px;
+  font-family:var(--mono);
+  font-size:11px;
+  color:var(--ink-3);
+  border-radius:6px;
+}
+.side-row.is-active{background:var(--paper);color:var(--ink-2);border:1px solid var(--border)}
+.side-row .swatch{width:6px;height:6px;background:var(--ink-4);border-radius:50%}
+.side-row.is-active .swatch{background:var(--coral)}
+
+.mockup-main{padding:22px 24px}
+.note-title{
+  font-size:15px;
+  font-weight:700;
+  letter-spacing:-0.02em;
+  color:var(--ink);
+  margin-bottom:14px;
+}
+.note-meta{
+  font-family:var(--mono);
+  font-size:10px;
+  color:var(--ink-3);
+  letter-spacing:0.04em;
+  margin-bottom:18px;
+  text-transform:uppercase;
+}
+.note-line{
+  height:9px;
+  background:var(--border);
+  border-radius:4px;
+  margin-bottom:10px;
+}
+.note-line.w-90{width:90%}
+.note-line.w-78{width:78%}
+.note-line.w-65{width:65%}
+.note-line.w-50{width:50%}
+.note-line.gap{margin-top:18px}
+
+.mockup-chat{
+  border-left:1px solid var(--border);
+  background:var(--paper);
+  padding:16px 14px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.chat-eyebrow{
+  display:flex;align-items:center;gap:8px;
+  font-family:var(--mono);
+  font-size:10px;
+  color:var(--ink-3);
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  padding-bottom:4px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:2px;
+}
+.chat-eyebrow .live{width:6px;height:6px;border-radius:50%;background:var(--success);box-shadow:0 0 0 3px rgba(21,128,61,0.12)}
+.bubble{
+  border-radius:12px;
+  padding:10px 12px;
+  font-size:12.5px;
+  line-height:18px;
+  max-width:92%;
+}
+.bubble--mnemo{
+  background:var(--paper);
+  border:1px solid var(--border);
+  color:var(--ink-2);
+  align-self:flex-start;
+  display:flex;
+  gap:8px;
+}
+.bubble--mnemo .mark{flex:none}
+.bubble--user{
+  background:var(--coral);
+  color:var(--cream);
+  align-self:flex-end;
+  border:1px solid var(--coral);
+}
+.chat-input{
+  margin-top:auto;
+  display:flex;align-items:center;gap:8px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:8px 10px;
+  background:var(--bg-2);
+  font-family:var(--mono);
+  font-size:11px;
+  color:var(--ink-3);
+}
+.chat-input .caret{
+  width:2px;height:11px;background:var(--coral);
+  animation:caret 1s steps(2,end) infinite;
+}
+@keyframes caret{50%{opacity:0}}
+
+/* ---------- Problem ---------- */
+.problem{
+  padding:56px 0 56px;
+  text-align:center;
+}
+.problem .container{max-width:760px}
+.problem h2{
+  font-size:24px;
+  line-height:34px;
+  font-weight:700;
+  letter-spacing:-0.025em;
+  color:var(--ink);
+  margin:0;
+}
+.problem .mark-coral{color:var(--coral)}
+
+/* ---------- Section frame ---------- */
+.section{padding:80px 0}
+.section-head{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  margin-bottom:40px;
+  max-width:680px;
+}
+
+/* ---------- How it works ---------- */
+.how-grid{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:32px;
+}
+.how-item{
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+.how-item .body{margin-top:2px}
+
+/* ---------- Features grid ---------- */
+.features{
+  background:var(--bg-2);
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+}
+.features-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:8px;
+  margin-top:8px;
+}
+.feature{
+  background:var(--paper);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:24px;
+  display:flex;
+  gap:16px;
+  align-items:flex-start;
+}
+.feature .ic{
+  width:36px;height:36px;flex:none;
+  display:inline-flex;align-items:center;justify-content:center;
+  color:var(--coral);
+  background:var(--coral-soft);
+  border-radius:9px;
+}
+.feature .ic svg{width:20px;height:20px}
+.feature h3{margin-bottom:6px}
+
+/* ---------- Privacy callout ---------- */
+.privacy{
+  padding:80px 0;
+}
+.privacy-card{
+  background:var(--coral-soft);
+  border:1px solid var(--coral-soft);
+  border-left:3px solid var(--coral);
+  border-radius:16px;
+  padding:48px;
+}
+.privacy-card h2{
+  font-size:24px;
+  line-height:32px;
+  font-weight:700;
+  letter-spacing:-0.025em;
+  color:var(--ink);
+  margin-bottom:24px;
+  max-width:520px;
+}
+.privacy-list{
+  list-style:none;
+  padding:0;
+  margin:0 0 24px 0;
+  display:grid;
+  gap:14px;
+  max-width:640px;
+}
+.privacy-list li{
+  display:grid;
+  grid-template-columns:36px 1fr;
+  align-items:baseline;
+  gap:14px;
+  color:var(--ink);
+  font-size:16px;
+  line-height:24px;
+  letter-spacing:-0.015em;
+  font-weight:500;
+}
+.privacy-list .num{
+  font-family:var(--mono);
+  font-weight:500;
+  font-size:14px;
+  letter-spacing:0.08em;
+  color:var(--coral);
+}
+.privacy-card .footer-line{
+  color:var(--ink-2);
+  font-size:14.5px;
+  line-height:22.5px;
+  max-width:640px;
+}
+.privacy-card code.inline{
+  font-family:var(--mono);
+  font-size:12.5px;
+  background:var(--paper);
+  border:1px solid var(--border);
+  padding:1px 6px;
+  border-radius:5px;
+  color:var(--ink);
+}
+
+/* ---------- Pricing ---------- */
+.pricing{padding:80px 0;text-align:center}
+.pricing-card{
+  background:var(--paper);
+  border:1px solid var(--border);
+  border-radius:24px;
+  padding:48px;
+  max-width:480px;
+  margin:0 auto;
+  text-align:left;
+  box-shadow:0 12px 32px rgba(61,57,41,0.06);
+}
+.pricing-card .price{
+  font-size:56px;
+  line-height:60px;
+  font-weight:800;
+  letter-spacing:-0.04em;
+  color:var(--ink);
+  margin:18px 0 8px;
+}
+.pricing-card .price .per{
+  font-size:14px;
+  font-weight:500;
+  color:var(--ink-3);
+  letter-spacing:-0.011em;
+  margin-left:6px;
+}
+.pricing-card .divider{
+  height:1px;background:var(--border);
+  margin:24px 0;
+}
+.pricing-list{
+  list-style:none;padding:0;margin:0 0 24px;
+  display:grid;gap:12px;
+}
+.pricing-list li{
+  display:flex;align-items:flex-start;gap:12px;
+  font-size:14.5px;line-height:22.5px;color:var(--ink);
+}
+.check{
+  width:18px;height:18px;flex:none;color:var(--coral);margin-top:2px;
+}
+.pricing .btn{width:100%}
+.pricing-card .post{
+  margin-top:14px;
+  font-size:12px;line-height:18px;
+  color:var(--ink-3);
+}
+
+/* ---------- FAQ ---------- */
+.faq{padding:80px 0;border-top:1px solid var(--border)}
+.faq-list{display:grid;gap:0;border-top:1px solid var(--border)}
+details.faq-item{
+  border-bottom:1px solid var(--border);
+}
+details.faq-item > summary{
+  list-style:none;
+  cursor:pointer;
+  padding:22px 8px 22px 0;
+  font-size:17px;
+  font-weight:600;
+  letter-spacing:-0.02em;
+  color:var(--ink);
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;
+}
+details.faq-item > summary::-webkit-details-marker{display:none}
+.faq-toggle{
+  position:relative;
+  width:18px;height:18px;
+  flex:none;
+  color:var(--coral);
+}
+.faq-toggle::before,
+.faq-toggle::after{
+  content:"";
+  position:absolute;
+  left:50%;top:50%;
+  width:14px;height:2px;
+  background:currentColor;
+  transform-origin:center;
+  transition:transform 200ms ease;
+  border-radius:2px;
+}
+.faq-toggle::before{transform:translate(-50%,-50%)}
+.faq-toggle::after{transform:translate(-50%,-50%) rotate(90deg)}
+details[open] .faq-toggle::before{transform:translate(-50%,-50%) rotate(45deg)}
+details[open] .faq-toggle::after{transform:translate(-50%,-50%) rotate(-45deg)}
+.faq-body{
+  overflow:hidden;
+  max-height:0;
+  transition:max-height 200ms ease;
+  color:var(--ink-2);
+  font-size:14.5px;
+  line-height:22.5px;
+}
+details[open] .faq-body{max-height:400px}
+.faq-body-inner{padding:0 36px 22px 0;max-width:760px}
+
+/* ---------- Footer ---------- */
+.footer{
+  border-top:1px solid var(--border);
+  padding:24px 0;
+  background:var(--cream);
+}
+.footer .container{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  flex-wrap:wrap;
+}
+.footer-left{display:flex;align-items:center;gap:10px;color:var(--ink-3)}
+.footer-left .small{color:var(--ink-3)}
+.footer-center{
+  display:flex;align-items:center;gap:20px;
+}
+.footer-center a{
+  font-size:12px;font-weight:500;color:var(--ink-3);
+  transition:color 120ms ease;
+}
+.footer-center a:hover{color:var(--ink)}
+.footer-right{
+  font-family:var(--mono);
+  font-size:11px;
+  color:var(--ink-3);
+  letter-spacing:0.08em;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1024px){
+  .hero-grid{grid-template-columns:1fr;gap:48px}
+  .mockup-body{grid-template-columns:140px 1fr 220px}
+}
+@media (max-width:640px){
+  .container{padding:0 20px}
+  .nav .nav-links{display:none}
+  .display{font-size:40px;line-height:44px}
+  h1.section-h{font-size:28px;line-height:34px}
+  .hero{padding:48px 0 64px}
+  .problem h2{font-size:20px;line-height:28px}
+  .how-grid{grid-template-columns:1fr;gap:28px}
+  .features-grid{grid-template-columns:1fr}
+  .privacy-card{padding:28px;border-radius:14px}
+  .privacy-card h2{font-size:22px;line-height:30px}
+  .privacy-list li{grid-template-columns:30px 1fr;font-size:15px;line-height:23px}
+  .pricing-card{padding:32px;border-radius:18px}
+  .pricing-card .price{font-size:44px;line-height:48px}
+  .mockup-body{grid-template-columns:1fr;min-height:auto}
+  .mockup-side{border-right:0;border-bottom:1px solid var(--border)}
+  .mockup-chat{border-left:0;border-top:1px solid var(--border)}
+  .footer .container{flex-direction:column;align-items:flex-start;gap:14px}
+  .section{padding:64px 0}
+  .privacy{padding:56px 0}
+  .pricing{padding:56px 0}
+  .faq{padding:56px 0}
+  details.faq-item > summary{font-size:16px;padding:18px 8px 18px 0}
+}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:0.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:0.001ms !important;
+    scroll-behavior:auto !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Reusable mark SVG (visually) -->
+<!-- We just write the mark inline at each usage to keep this single-file. -->
+
+<header class="nav" id="nav">
+  <div class="container">
+    <a href="#top" class="lockup" aria-label="NoteMinds home">
+      <span class="mark mark--32" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><path d="M 12 50 L 12 22 Q 12 14 20 14 Q 26 14 30 22 L 32 26 L 34 22 Q 38 14 44 14 Q 52 14 52 22 L 52 50" fill="none" stroke="#F5F4ED" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="wordmark">NoteMinds</span>
+    </a>
+    <nav class="nav-right" aria-label="Primary">
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <a class="btn btn--sm" href="https://noteminds.lemonsqueezy.com/buy/PLACEHOLDER">Pre-order $29 →</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">LAUNCHING JUNE 16, 2026 · WINDOWS</span>
+      <h1 class="display">The notebook that thinks on your machine.</h1>
+      <p class="subhead">NoteMinds runs a local language model on your own hardware. Chat with your notes, search by meaning, transcribe meetings — without sending a single byte to anyone's cloud.</p>
+      <div class="hero-cta">
+        <a class="btn btn--lg" href="https://noteminds.lemonsqueezy.com/buy/PLACEHOLDER">Pre-order $29 lifetime →</a>
+        <span class="small">One-time payment. 30-day refund. Free updates for life.</span>
+      </div>
+    </div>
+
+    <div class="mockup" role="img" aria-label="NoteMinds app window with a sidebar of notes, an open note, and Mnemo chat panel.">
+      <div class="mockup-titlebar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="title">noteminds — research / week 23</span>
+      </div>
+      <div class="mockup-body">
+        <aside class="mockup-side">
+          <div class="side-eyebrow">NOTES</div>
+          <div class="side-row is-active"><span class="swatch"></span><span>2026-05-21-llama-vs-phi.md</span></div>
+          <div class="side-row"><span class="swatch"></span><span>2026-05-20-standup.md</span></div>
+          <div class="side-row"><span class="swatch"></span><span>2026-05-18-onboarding.md</span></div>
+          <div class="side-row"><span class="swatch"></span><span>2026-05-16-pricing.md</span></div>
+        </aside>
+        <div class="mockup-main">
+          <div class="note-title">Llama 3.2 vs Phi-3.5 — local benchmarks</div>
+          <div class="note-meta">MAY 21, 2026 · 14:42 · 612 WORDS</div>
+          <div class="note-line w-90"></div>
+          <div class="note-line w-78"></div>
+          <div class="note-line w-65"></div>
+          <div class="note-line gap w-90"></div>
+          <div class="note-line w-50"></div>
+          <div class="note-line w-78"></div>
+        </div>
+        <aside class="mockup-chat" aria-label="Mnemo chat">
+          <div class="chat-eyebrow"><span class="live"></span><span>MNEMO · LOCAL</span></div>
+          <div class="bubble bubble--user">Summarize this note in three bullets.</div>
+          <div class="bubble bubble--mnemo">
+            <span class="mark mark--28" aria-hidden="true">
+              <svg viewBox="0 0 64 64"><path d="M 12 50 L 12 22 Q 12 14 20 14 Q 26 14 30 22 L 32 26 L 34 22 Q 38 14 44 14 Q 52 14 52 22 L 52 50" fill="none" stroke="#F5F4ED" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span>Phi-3.5 edges out on 8 GB cards. Llama 3.2 wins at 16 GB+. Neither hits the cloud.</span>
+          </div>
+          <div class="chat-input"><span class="caret"></span><span>Ask Mnemo…</span></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROBLEM ============ -->
+<section class="problem">
+  <div class="container">
+    <h2>Every AI notes app today ships your private thoughts to someone else's server. Every subscription bills you forever for software you don't own. <span class="mark-coral" style="color:var(--coral)">NoteMinds is the other path.</span></h2>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="section" id="how" style="padding-top:24px">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">HOW IT WORKS</span>
+      <h1 class="section-h">Three steps, one machine.</h1>
+    </div>
+    <div class="how-grid">
+      <div class="how-item">
+        <span class="tile" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>
+        </span>
+        <h3>Install</h3>
+        <p class="body">One installer. No account. NoteMinds detects your CPU and GPU and picks the right local model automatically.</p>
+      </div>
+      <div class="how-item">
+        <span class="tile" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>
+        </span>
+        <h3>Write</h3>
+        <p class="body">Markdown, folders, tags, attachments. Import from Obsidian, Notion, Apple Notes, and plain text.</p>
+      </div>
+      <div class="how-item">
+        <span class="tile" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 1 1-3.2-6.4"/><path d="M21 4v5h-5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>
+        </span>
+        <h3>Ask</h3>
+        <p class="body">Chat with your notebook. Find a half-remembered idea from six months ago. Summarize today's meetings. All on your machine.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section class="features section" id="features">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">FEATURES</span>
+      <h1 class="section-h">Six things, all local.</h1>
+    </div>
+    <div class="features-grid">
+      <div class="feature">
+        <span class="ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 19v2"/><path d="M17 19v2"/><circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
+        </span>
+        <div>
+          <h3>Offline-first AI</h3>
+          <p class="body">Local LLM via llama.cpp. Notes never touch a network.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <span class="ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </span>
+        <div>
+          <h3>Semantic search</h3>
+          <p class="body">Find ideas, not keywords. On-device embeddings.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <span class="ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
+        </span>
+        <div>
+          <h3>Meeting transcription</h3>
+          <p class="body">Whisper runs locally. Record, transcribe, summarize without uploading.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <span class="ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 8v8"/><path d="M20 11v2"/></svg>
+        </span>
+        <div>
+          <h3>Voice in, voice out</h3>
+          <p class="body">Kokoro TTS reads your notes aloud. Hands-free review.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <span class="ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/><path d="M18 15l3 2-3 2z" fill="currentColor"/></svg>
+        </span>
+        <div>
+          <h3>Bring your own model</h3>
+          <p class="body">Phi, Qwen, Gemma, or any GGUF. Swap models in two clicks.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <span class="ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-4 5 4 5"/><path d="M16 7l4 5-4 5"/><path d="M14 5l-4 14"/></svg>
+        </span>
+        <div>
+          <h3>Source available</h3>
+          <p class="body">FSL-1.1-ALv2 on GitHub. Becomes Apache 2.0 two years after each release.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRIVACY ============ -->
+<section class="privacy" id="privacy">
+  <div class="container">
+    <div class="privacy-card">
+      <h2>Three things NoteMinds will never do.</h2>
+      <ul class="privacy-list">
+        <li><span class="num">01</span><span>Send your notes anywhere.</span></li>
+        <li><span class="num">02</span><span>Phone home with usage data.</span></li>
+        <li><span class="num">03</span><span>Hold your data hostage behind a subscription.</span></li>
+      </ul>
+      <p class="footer-line">Your <code class="inline">.noteminds</code> folder is plain files on your disk. Delete the app tomorrow and your notes still open in any text editor.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section class="pricing" id="pricing">
+  <div class="container">
+    <div class="pricing-card">
+      <span class="label">LIFETIME LICENSE</span>
+      <div class="price">$29<span class="per">one-time</span></div>
+      <p class="small">One-time · One device per purchase · Free updates</p>
+      <div class="divider"></div>
+      <ul class="pricing-list">
+        <li>
+          <svg class="check" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+          <span>All features unlocked</span>
+        </li>
+        <li>
+          <svg class="check" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+          <span>Free updates for life</span>
+        </li>
+        <li>
+          <svg class="check" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+          <span>30-day money-back guarantee — no questions asked</span>
+        </li>
+        <li>
+          <svg class="check" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+          <span>Source code available on GitHub</span>
+        </li>
+      </ul>
+      <a class="btn btn--lg" href="https://noteminds.lemonsqueezy.com/buy/PLACEHOLDER">Pre-order now →</a>
+      <p class="post">Launches Tuesday, June 16, 2026. You'll receive a download link by email the moment it goes live.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="faq" id="faq">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">FAQ</span>
+      <h1 class="section-h">Common questions.</h1>
+    </div>
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary>Will it run on my laptop?<span class="faq-toggle" aria-hidden="true"></span></summary>
+        <div class="faq-body"><div class="faq-body-inner">If your machine has 8 GB of RAM and runs Windows 10 or 11, yes. NoteMinds detects your hardware on first launch and picks the right model. Faster machines get larger models.</div></div>
+      </details>
+      <details class="faq-item">
+        <summary>Is it really offline?<span class="faq-toggle" aria-hidden="true"></span></summary>
+        <div class="faq-body"><div class="faq-body-inner">Yes. After installation you can pull the network cable and everything keeps working — notes, AI chat, search, transcription. The only network call NoteMinds makes is the one-time license check at first launch and an optional update check you can disable.</div></div>
+      </details>
+      <details class="faq-item">
+        <summary>What about Mac and Linux?<span class="faq-toggle" aria-hidden="true"></span></summary>
+        <div class="faq-body"><div class="faq-body-inner">Windows first. Mac is on the roadmap for late 2026. Linux is community-supported via the open-source build.</div></div>
+      </details>
+      <details class="faq-item">
+        <summary>What does "source available" mean?<span class="faq-toggle" aria-hidden="true"></span></summary>
+        <div class="faq-body"><div class="faq-body-inner">The full source is on GitHub under the Functional Source License. You can read it, audit it, modify it for personal use, and contribute fixes. It becomes Apache 2.0 automatically two years after each release.</div></div>
+      </details>
+      <details class="faq-item">
+        <summary>Why one-time payment instead of a subscription?<span class="faq-toggle" aria-hidden="true"></span></summary>
+        <div class="faq-body"><div class="faq-body-inner">Because software you paid for should keep working forever. Subscriptions exist when there's an ongoing server cost. NoteMinds has no server.</div></div>
+      </details>
+      <details class="faq-item">
+        <summary>What if I don't like it?<span class="faq-toggle" aria-hidden="true"></span></summary>
+        <div class="faq-body"><div class="faq-body-inner">Email within 30 days and you get a refund. No forms, no exit survey.</div></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-left">
+      <span class="mark mark--22" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><path d="M 12 50 L 12 22 Q 12 14 20 14 Q 26 14 30 22 L 32 26 L 34 22 Q 38 14 44 14 Q 52 14 52 22 L 52 50" fill="none" stroke="#F5F4ED" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="wordmark" style="font-size:14px">NoteMinds</span>
+      <span class="small" style="margin-left:8px">© 2026 NoteMinds</span>
+    </div>
+    <div class="footer-center">
+      <a href="https://github.com/noteminds">GitHub</a>
+      <a href="#">License</a>
+      <a href="#">Privacy</a>
+      <a href="mailto:hello@noteminds.app">Contact</a>
+    </div>
+    <div class="footer-right">OFFLINE BY DESIGN · 100% LOCAL · 0 CLOUD</div>
+  </div>
+</footer>
+
+<script>
+  // Sticky nav border once scrolled past the hero top
+  (function(){
+    var nav = document.getElementById('nav');
+    if(!nav) return;
+    var onScroll = function(){
+      if (window.scrollY > 32) nav.classList.add('scrolled');
+      else nav.classList.remove('scrolled');
+    };
+    document.addEventListener('scroll', onScroll, {passive:true});
+    onScroll();
+  })();
+</script>
+</body>
+</html>
