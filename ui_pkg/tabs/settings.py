@@ -36,6 +36,7 @@ from vector_store import NoteVectorStore
 from ui_pkg import state as _shared
 from ui_pkg.theme import BRAND_MARK_SVG, BRAND_MARK_DATA_URL
 from ui_pkg.widgets import (
+    notify_error,
     status_chip,
     _avatar_inner_svg,
     _now_hm,
@@ -223,8 +224,7 @@ def _build_settings_voice_panel():
                     ui.notify(f"Voice set to {voice_select.value}",
                               position="bottom")
                 except Exception as ex:
-                    ui.notify(f"Save failed: {ex}", type="negative",
-                              position="bottom")
+                    notify_error("Couldn't save voice preference.", ex)
             voice_select.on("update:model-value", _apply_voice)
 
         # Row 3 — push-to-talk toggle (cosmetic — actual wiring lives in chat)
@@ -264,8 +264,8 @@ def _build_settings_voice_panel():
                     )
                     ui.notify("Played sample", position="bottom")
                 except Exception as ex:
-                    ui.notify(f"TTS failed: {ex}", type="negative",
-                              position="bottom")
+                    notify_error("Voice playback failed — check your audio "
+                                 "output and try again.", ex)
             ui.button("Play sample", icon="volume_up",
                       on_click=lambda: asyncio.create_task(_play_sample())) \
                 .props("flat color=orange-9")
@@ -311,8 +311,7 @@ def _build_settings_data_panel():
                         subprocess.Popen(["xdg-open", p])
                     ui.notify("Opened in file manager", position="bottom")
                 except Exception as ex:
-                    ui.notify(f"Reveal failed: {ex}", type="negative",
-                              position="bottom")
+                    notify_error("Couldn't open that folder.", ex)
             ui.button("Reveal", icon="folder_open", on_click=_reveal) \
                 .props("flat color=orange-9")
 
@@ -330,8 +329,7 @@ def _build_settings_data_panel():
                         chat_file.write_text("[]", encoding="utf-8")
                     ui.notify("Chat cleared", position="bottom")
                 except Exception as ex:
-                    ui.notify(f"Clear failed: {ex}", type="negative",
-                              position="bottom")
+                    notify_error("Couldn't clear chat history.", ex)
             ui.button("Clear", icon="delete", on_click=_clear_chat) \
                 .props("flat color=red-7")
 
@@ -392,8 +390,7 @@ def _build_settings_data_panel():
                     ui.notify(f"Reloaded {len(notes)} sample notes",
                               position="bottom")
                 except Exception as ex:
-                    ui.notify(f"Reload failed: {ex}", type="negative",
-                              position="bottom")
+                    notify_error("Couldn't reload sample notes.", ex)
             ui.button("Reload", icon="refresh", on_click=_reload_samples) \
                 .props("flat color=orange-9")
 
@@ -463,8 +460,8 @@ def _build_settings_data_panel():
                         pass
                     ui.notify("Local data wiped", position="bottom")
                 except Exception as ex:
-                    ui.notify(f"Wipe failed: {ex}", type="negative",
-                              position="bottom")
+                    notify_error("Couldn't wipe local data — restart "
+                                 "NoteMinds and try again.", ex)
 
             ui.button("Wipe local data", icon="delete_forever",
                       on_click=lambda: wipe_dialog.open()) \
@@ -543,8 +540,7 @@ def _build_settings_diagnostics_panel():
             try:
                 config.set_active_model_id(mid)
             except Exception as ex:
-                ui.notify(f"Failed to save preference: {ex}",
-                          type="negative", position="bottom")
+                notify_error("Couldn't save model preference.", ex)
                 return
             ui.notify(
                 f"Switched to {_registry[mid]['display_name']}. "
@@ -653,8 +649,8 @@ def _build_settings_diagnostics_panel():
                 model_manager.reload()
                 ui.notify("Model reload requested", position="bottom")
             except Exception as ex:
-                ui.notify(f"Reload failed: {ex}", type="negative",
-                          position="bottom")
+                notify_error("Couldn't reload the model — try restarting "
+                             "NoteMinds.", ex)
         ui.button("Reload model", icon="refresh", on_click=_reload_model) \
             .props("flat color=orange-9")
 

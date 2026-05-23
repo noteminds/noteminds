@@ -35,6 +35,7 @@ from vector_store import NoteVectorStore
 from ui_pkg import state as _shared
 from ui_pkg.theme import BRAND_MARK_SVG, BRAND_MARK_DATA_URL
 from ui_pkg.widgets import (
+    notify_error,
     status_chip,
     _avatar_inner_svg,
     _now_hm,
@@ -296,8 +297,8 @@ def _build_photo_tab_body():
             )
             _show_loaded()
         except Exception as ex:
-            ui.notify(f"Upload failed: {ex}", type="negative",
-                      position="bottom")
+            notify_error("Couldn't upload that image. Check the file "
+                         "format (.jpg, .png) and try again.", ex)
 
     def _render_result_html(result: dict) -> str:
         cat = result.get("category", "reference")

@@ -35,6 +35,7 @@ from vector_store import NoteVectorStore
 from ui_pkg import state as _shared
 from ui_pkg.theme import BRAND_MARK_SVG, BRAND_MARK_DATA_URL
 from ui_pkg.widgets import (
+    notify_error,
     status_chip,
     _avatar_inner_svg,
     _now_hm,
@@ -318,7 +319,8 @@ def build_search_tab():
         try:
             res = await asyncio.to_thread(_shared._vector_store.search, q, 24)
         except Exception as e:
-            ui.notify(f"Search failed: {e}", type="negative", position="bottom")
+            notify_error("Search ran into an error. Try a simpler query, "
+                         "or restart NoteMinds if it keeps happening.", e)
             return
         docs = res.get("documents", [[]])[0]
         metas = res.get("metadatas", [[]])[0]

@@ -35,6 +35,7 @@ from vector_store import NoteVectorStore
 from ui_pkg import state as _shared
 from ui_pkg.theme import BRAND_MARK_SVG, BRAND_MARK_DATA_URL
 from ui_pkg.widgets import (
+    notify_error,
     status_chip,
     _avatar_inner_svg,
     _now_hm,
@@ -273,7 +274,8 @@ def _build_add_note_tab_body():
             if note_id:
                 _shared._vector_store.delete_note(note_id)
         except Exception as e:
-            ui.notify(f"Delete failed: {e}", type="negative", position="bottom")
+            notify_error("Couldn't delete that note. Try again, or restart "
+                         "NoteMinds if it keeps happening.", e)
             return
         card.delete()
         _show_empty_if_needed()
@@ -352,7 +354,8 @@ def _build_add_note_tab_body():
                 except Exception:
                     pass
         except Exception as e:
-            ui.notify(f"Processing failed: {e}", type="negative", position="bottom")
+            notify_error("Note processing failed — the model may be busy. "
+                         "Try again in a moment.", e)
         finally:
             proc_state["busy"] = False
             process_btn.props(remove="loading disable")

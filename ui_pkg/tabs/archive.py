@@ -20,7 +20,7 @@ from repositories import NoteRepository
 from schemas import Note
 
 from ui_pkg import state as _shared
-from ui_pkg.widgets import _html_escape, _cat_class, render_related_rows
+from ui_pkg.widgets import _html_escape, _cat_class, render_related_rows, notify_error
 
 
 def __getattr__(name):
@@ -107,7 +107,7 @@ def build_archive_tab():
             doc = got["documents"][0] or ""
             meta = got["metadatas"][0] or {}
         except Exception as e:
-            ui.notify(f"Open failed: {e}", type="negative", position="bottom")
+            notify_error("Couldn't open that note.", e)
             return
 
         cat_raw = meta.get("category", "reference")
@@ -460,7 +460,7 @@ def build_archive_tab():
             _repo().save(note)
             ui.notify("Title updated", position="bottom")
         except Exception as e:
-            ui.notify(f"Update failed: {e}", type="negative", position="bottom")
+            notify_error("Couldn't save your changes.", e)
             return
         state["editing"] = None
         _trigger_graph_rebuild()

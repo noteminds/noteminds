@@ -36,6 +36,7 @@ from vector_store import NoteVectorStore
 from ui_pkg import state as _shared
 from ui_pkg.theme import BRAND_MARK_SVG, BRAND_MARK_DATA_URL
 from ui_pkg.widgets import (
+    notify_error,
     status_chip,
     _avatar_inner_svg,
     _now_hm,
@@ -307,8 +308,10 @@ def build_chat_tab():
                         _tts_state["queue"].append(path)
             except Exception as ex:
                 loop.call_soon_threadsafe(
-                    lambda e=ex: ui.notify(f"TTS failed: {e}",
-                                       type="negative", position="bottom")
+                    lambda e=ex: notify_error(
+                        "Voice playback failed — check your audio output.",
+                        e,
+                    )
                 )
                 loop.call_soon_threadsafe(first_event.set)
 

@@ -12,7 +12,7 @@ from nicegui import ui
 import config
 from ui_pkg import state as _shared
 from ui_pkg.theme import BRAND_MARK_SVG
-from ui_pkg.widgets import _html_escape
+from ui_pkg.widgets import _html_escape, notify_error
 
 
 def maybe_show_onboarding(force: bool = False):
@@ -293,7 +293,12 @@ def maybe_show_onboarding(force: bool = False):
             notes = json.loads(Path(p).read_text(encoding="utf-8"))
             vs.load_sample_notes(notes)
         except Exception as ex:
-            ui.notify(f"Could not load samples: {ex}",
+            # Sample loading failing is non-fatal (onboarding just won't
+            # show demo notes) — keep this as a warning, not an error.
+            import sys as _sys, traceback as _tb
+            print("[noteminds] Couldn't load sample notes", file=_sys.stderr)
+            _tb.print_exception(type(ex), ex, ex.__traceback__)
+            ui.notify("Couldn't load sample notes — they'll skip for now.",
                       type="warning", position="bottom")
 
     def _activate(tab: str):

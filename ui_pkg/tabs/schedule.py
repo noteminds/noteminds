@@ -35,6 +35,7 @@ from vector_store import NoteVectorStore
 from ui_pkg import state as _shared
 from ui_pkg.theme import BRAND_MARK_SVG, BRAND_MARK_DATA_URL
 from ui_pkg.widgets import (
+    notify_error,
     status_chip,
     _avatar_inner_svg,
     _now_hm,
@@ -151,7 +152,7 @@ def build_schedule_tab():
                 encoding="utf-8",
             )
         except Exception as e:
-            ui.notify(f"Delete failed: {e}", type="negative", position="bottom")
+            notify_error("Couldn't delete that event.", e)
             return
         ui.notify("Event deleted", position="bottom")
         render()

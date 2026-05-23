@@ -35,6 +35,7 @@ from vector_store import NoteVectorStore
 from ui_pkg import state as _shared
 from ui_pkg.theme import BRAND_MARK_SVG, BRAND_MARK_DATA_URL
 from ui_pkg.widgets import (
+    notify_error,
     status_chip,
     _avatar_inner_svg,
     _now_hm,
@@ -555,7 +556,8 @@ def _build_import_tab_body():
                 except Exception:
                     pass
         except Exception as ex:
-            ui.notify(f"Import failed: {ex}", type="negative", position="bottom")
+            notify_error("Import failed. Check the file format "
+                         "(.md, .txt, .json, or .zip) and try again.", ex)
             progress_html.set_content(
                 '<div style="margin-top:8px;font-size:12px;color:#B91C1C;">'
                 "Import failed: " + _html_escape(str(ex)) + "</div>"

@@ -35,6 +35,7 @@ from vector_store import NoteVectorStore
 from ui_pkg import state as _shared
 from ui_pkg.theme import BRAND_MARK_SVG, BRAND_MARK_DATA_URL
 from ui_pkg.widgets import (
+    notify_error,
     status_chip,
     _avatar_inner_svg,
     _now_hm,
@@ -528,8 +529,8 @@ def _build_flashcards_panel():
                     try:
                         _shared._deck.review(card.id, quality)
                     except Exception as e:
-                        ui.notify(f"Grade failed: {e}",
-                                  type="negative", position="bottom")
+                        notify_error("Couldn't save your answer. "
+                                     "Try again in a moment.", e)
                         return
                     ui.notify(f"Graded: {label}", position="bottom")
                     _show_next()

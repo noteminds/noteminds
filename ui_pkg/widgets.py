@@ -6,11 +6,33 @@ them: the brand avatar, time formatters, HTML escape, category → CSS class
 mapping, and the live VRAM chip in the header.
 """
 import html as _h
+import sys
+import traceback
 from datetime import datetime
 
 from nicegui import ui
 
 import model_manager
+
+
+# ── Error toast helper ───────────────────────────────────────────────────────
+# Shows a friendly, actionable message to the user while logging the raw
+# exception (with traceback) to stderr so launcher logs / `python app.py`
+# still surface the technical detail for debugging. Replaces the old pattern
+# of ui.notify(f"X failed: {ex}") which exposed Python tracebacks to users.
+
+def notify_error(user_msg: str, exc: BaseException | None = None,
+                 *, position: str = "bottom", timeout: int = 6000) -> None:
+    """Show a user-friendly error toast and log the underlying exception.
+
+    - user_msg: clean, actionable copy. Tell the user what to do next.
+    - exc: optional exception caught in the calling code. Logged with full
+      traceback to stderr; never shown to the user.
+    """
+    if exc is not None:
+        print(f"[noteminds] {user_msg}", file=sys.stderr)
+        traceback.print_exception(type(exc), exc, exc.__traceback__)
+    ui.notify(user_msg, type="negative", position=position, timeout=timeout)
 
 
 # ── Header chip ──────────────────────────────────────────────────────────────

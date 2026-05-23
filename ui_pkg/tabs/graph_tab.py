@@ -37,6 +37,7 @@ from vector_store import NoteVectorStore
 from ui_pkg import state as _shared
 from ui_pkg.theme import BRAND_MARK_SVG, BRAND_MARK_DATA_URL
 from ui_pkg.widgets import (
+    notify_error,
     status_chip,
     _avatar_inner_svg,
     _now_hm,
@@ -923,7 +924,7 @@ def build_graph_tab():
                 ui.notify("Goal deleted", type="positive")
                 rebuild_graph()
             except Exception as e:
-                ui.notify(f"Delete failed: {e}", type="negative")
+                notify_error("Couldn't delete that goal.", e, position="center")
 
         def save_selected():
             nid = state["selected_id"]
@@ -943,7 +944,7 @@ def build_graph_tab():
                     ui.notify("Goal saved", type="positive")
                     rebuild_graph()
                 except Exception as e:
-                    ui.notify(f"Save failed: {e}", type="negative")
+                    notify_error("Couldn't save that goal.", e, position="center")
                 return
             new_meta = {
                 "source_title": title_input.value or "",
@@ -961,7 +962,7 @@ def build_graph_tab():
             except KeyError:
                 ui.notify("Note not found in store", type="negative")
             except Exception as e:
-                ui.notify(f"Save failed: {e}", type="negative")
+                notify_error("Couldn't save that note.", e, position="center")
 
         def delete_selected():
             nid = state["selected_id"]
@@ -981,7 +982,7 @@ def build_graph_tab():
                 ui.notify("Note deleted", type="positive")
                 rebuild_graph()
             except Exception as e:
-                ui.notify(f"Delete failed: {e}", type="negative")
+                notify_error("Couldn't delete that note.", e, position="center")
 
         def set_path_src():
             if not state["selected_id"]:
@@ -1106,9 +1107,12 @@ def build_graph_tab():
                 stats_label.text = ""
                 ui.notify("Digest ready", type="positive")
             except Exception as e:
-                digest_md.content = f"Failed: {e}"
+                digest_md.content = ("**Couldn't generate the digest.** "
+                                     "The model may be busy — try again "
+                                     "in a moment.")
                 stats_label.text = ""
-                ui.notify(f"Digest failed: {e}", type="negative")
+                notify_error("Couldn't generate the weekly digest.", e,
+                             position="center")
             finally:
                 digest_state["busy"] = False
 
@@ -1153,7 +1157,9 @@ def build_graph_tab():
                 raw = model_manager.strip_tool_tokens(raw)
             except Exception as e:
                 stats_label.text = ""
-                ui.notify(f"Concept extraction failed: {e}", type="negative")
+                notify_error("Couldn't extract concepts — the model may "
+                             "be busy. Try again in a moment.", e,
+                             position="center")
                 return
 
             g = state.get("graph") or graph_mod.build_graph(_shared._vector_store)
@@ -1227,7 +1233,7 @@ def build_graph_tab():
                 ui.download(str(out), filename=out.name)
                 ui.notify("Obsidian vault exported", type="positive")
             except Exception as e:
-                ui.notify(f"Export failed: {e}", type="negative")
+                notify_error("Couldn't export the vault.", e, position="center")
 
         # ── Goal creation dialog ──
         # Flow: user types title + description → on blur/auto we run a
@@ -1372,7 +1378,7 @@ def build_graph_tab():
                 goal_dialog.close()
                 rebuild_graph()
             except Exception as e:
-                ui.notify(f"Save failed: {e}", type="negative")
+                notify_error("Couldn't save that goal.", e, position="center")
 
         # ── Voice navigation (Phase 10) ──
         # MediaRecorder-based: browser records audio, POSTs the blob to
