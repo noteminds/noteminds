@@ -18,6 +18,7 @@ from typing import Optional
 from nicegui import ui, app as ng_app
 
 import config
+import license_client
 import model_manager
 import note_pipeline
 import vision_pipeline
@@ -61,6 +62,7 @@ def build_settings_tab():
     SECTIONS = [
         ("voice", "Voice", "volume_up"),
         ("data", "Data", "storage"),
+        ("account", "Account", "key"),
         ("diagnostics", "Diagnostics", "science"),
         ("about", "About", "info"),
     ]
@@ -116,6 +118,12 @@ def build_settings_tab():
             panels["data"] = data_col
             with data_col:
                 _build_settings_data_panel()
+
+            # Account panel
+            account_col = ui.column().classes("w-full").style("gap:14px;")
+            panels["account"] = account_col
+            with account_col:
+                _build_settings_account_panel()
 
             # Diagnostics panel
             diag_col = ui.column().classes("w-full").style("gap:14px;")
@@ -638,6 +646,213 @@ def _build_settings_diagnostics_panel():
                       position="bottom")
         ui.button("Run smoke test", icon="science",
                   on_click=_smoke_test).props("flat color=orange-9")
+
+
+def _build_settings_account_panel():
+    """License activation + status. Lives in Settings → Account.
+
+    Re-renders the whole card on every state change so we don't have to track
+    individual element handles. The card is cheap (no images, no agent calls).
+    """
+    container = ui.column().classes("w-full").style("gap:14px;")
+
+    def _mask_key(k: str) -> str:
+        if not k or len(k) < 8:
+            return k or ""
+        return f"{k[:4]}…{k[-4:]}"
+
+    def _days_until(ts: int) -> int:
+        import time as _t
+        return max(0, int((ts - _t.time()) / 86400))
+
+    def _render():
+        container.clear()
+        s = license_client.status()
+
+        with container:
+            with ui.element("div").classes("nm-card").style("padding:20px;"):
+                # Status header
+                if s.state == "active":
+                    chip_bg, chip_fg, chip_text = (
+                        "#D1FAE5", "var(--nm-success)", "Active"
+                    )
+                elif s.state == "expired":
+                    chip_bg, chip_fg, chip_text = (
+                        "#FEF3C7", "#92400E", "Token expired",
+                    )
+                elif s.state == "revoked":
+                    chip_bg, chip_fg, chip_text = (
+                        "#FEE2E2", "#991B1B", "Revoked",
+                    )
+                else:
+                    chip_bg, chip_fg, chip_text = (
+                        "#F3F4F6", "var(--nm-text-3)", "Not activated",
+                    )
+
+                ui.html(
+                    '<div style="display:flex;align-items:center;gap:12px;'
+                    'margin-bottom:14px;">'
+                    '<div style="font-size:16px;font-weight:600;color:var(--nm-text);">'
+                    "License</div>"
+                    f'<div style="padding:3px 10px;border-radius:999px;'
+                    f"background:{chip_bg};color:{chip_fg};font-size:12px;"
+                    f'font-weight:600;">{_html_escape(chip_text)}</div>'
+                    "</div>"
+                )
+
+                if s.state == "active":
+                    days = _days_until(s.expires_at or 0)
+                    ui.html(
+                        '<div style="font-size:14px;line-height:1.7;color:var(--nm-text-2);">'
+                        f"<div><strong>Key:</strong> {_html_escape(_mask_key(s.license_key or ''))}</div>"
+                        f"<div><strong>Renews in:</strong> {days} day"
+                        f"{'' if days == 1 else 's'} "
+                        '<span style="color:var(--nm-text-3);">'
+                        "(automatic when online)</span></div>"
+                        "</div>"
+                    )
+                    with ui.row().classes("no-wrap").style(
+                        "gap:8px;margin-top:16px;flex-wrap:wrap;"
+                    ):
+                        async def _check_now():
+                            ui.notify("Checking license…", position="bottom")
+                            result = await asyncio.to_thread(license_client.revalidate)
+                            if result.state == "active":
+                                ui.notify("License OK", position="bottom")
+                            elif result.state == "network_error":
+                                ui.notify(
+                                    "Offline — try again when connected",
+                                    type="warning", position="bottom",
+                                )
+                            else:
+                                ui.notify(
+                                    f"License {result.state}",
+                                    type="negative", position="bottom",
+                                )
+                            _render()
+
+                        ui.button("Check now", icon="refresh",
+                                  on_click=_check_now) \
+                            .props("flat color=orange-9")
+
+                        def _deactivate():
+                            license_client.deactivate()
+                            ui.notify("License removed from this device",
+                                      position="bottom")
+                            _render()
+
+                        ui.button("Deactivate", icon="logout",
+                                  on_click=_deactivate) \
+                            .props("flat color=stone-7")
+
+                elif s.state == "expired":
+                    ui.html(
+                        '<div style="font-size:14px;line-height:1.6;color:var(--nm-text-2);">'
+                        "Your offline token has expired. Reconnect to refresh it — "
+                        "your license key remains valid."
+                        "</div>"
+                    )
+
+                    async def _renew():
+                        ui.notify("Renewing…", position="bottom")
+                        result = await asyncio.to_thread(license_client.revalidate)
+                        if result.state == "active":
+                            ui.notify("Renewed", position="bottom")
+                        elif result.state == "network_error":
+                            ui.notify(
+                                "Couldn't reach license server",
+                                type="negative", position="bottom",
+                            )
+                        else:
+                            ui.notify(
+                                f"License {result.state}",
+                                type="negative", position="bottom",
+                            )
+                        _render()
+
+                    with ui.row().style("gap:8px;margin-top:14px;"):
+                        ui.button("Renew now", icon="refresh",
+                                  on_click=_renew) \
+                            .props("unelevated color=orange-9")
+
+                elif s.state == "revoked":
+                    ui.html(
+                        '<div style="font-size:14px;color:var(--nm-text-2);">'
+                        "This license was revoked. If you believe this is a "
+                        "mistake, please contact support@noteminds.app."
+                        "</div>"
+                    )
+
+                else:  # unactivated
+                    ui.html(
+                        '<div style="font-size:14px;line-height:1.6;color:var(--nm-text-2);'
+                        'margin-bottom:12px;">'
+                        "Enter the license key from your purchase email to "
+                        "activate this device. Activation happens once; the "
+                        "app then runs fully offline for 30 days at a time."
+                        "</div>"
+                    )
+                    key_input = ui.input(
+                        placeholder="LS-XXXX-XXXX-XXXX-XXXX",
+                    ).props("outlined dense").classes("w-full").style(
+                        "max-width:420px;font-family:ui-monospace,monospace;"
+                    )
+
+                    async def _activate():
+                        key = (key_input.value or "").strip()
+                        if len(key) < 8:
+                            ui.notify("Enter a valid license key",
+                                      type="warning", position="bottom")
+                            return
+                        ui.notify("Activating…", position="bottom")
+                        result = await asyncio.to_thread(
+                            license_client.activate, key,
+                        )
+                        if result.state == "active":
+                            ui.notify("License activated",
+                                      position="bottom")
+                        elif result.state == "network_error":
+                            ui.notify(
+                                "Couldn't reach license server. "
+                                "Check your internet connection.",
+                                type="negative", position="bottom",
+                            )
+                        elif result.detail == "activation_limit_reached":
+                            ui.notify(
+                                "This key has reached its activation limit. "
+                                "Deactivate it on another device first.",
+                                type="negative", position="bottom",
+                            )
+                        elif result.detail == "unknown_license_key":
+                            ui.notify(
+                                "Key not recognized. Check for typos.",
+                                type="negative", position="bottom",
+                            )
+                        else:
+                            ui.notify(
+                                f"Activation failed: {result.detail or result.state}",
+                                type="negative", position="bottom",
+                            )
+                        _render()
+
+                    with ui.row().style("gap:8px;margin-top:12px;"):
+                        ui.button("Activate", icon="key",
+                                  on_click=_activate) \
+                            .props("unelevated color=orange-9")
+
+                # Footer note — same for every state
+                ui.html(
+                    '<div style="margin-top:18px;padding-top:14px;'
+                    "border-top:1px solid var(--nm-border);"
+                    'font-size:12px;color:var(--nm-text-3);line-height:1.5;">'
+                    "License verification is the only network request "
+                    "NoteMinds makes. Once activated, the app re-checks once "
+                    "every 30 days. Your notes, voice, and chat never leave "
+                    "this device."
+                    "</div>"
+                )
+
+    _render()
 
 
 def _build_settings_about_panel():

@@ -1,0 +1,225 @@
+"""Client-side license handling for NoteMinds.
+
+Trust model:
+    - The license server signs offline tokens with HMAC. The client does NOT
+      have the signing secret, so it cannot verify signatures locally — by
+      design. The token is treated as an opaque bearer credential whose `exp`
+      claim is the client's only local check. Tampering with the payload to
+      extend `exp` would invalidate the signature, and the server rejects
+      tampered tokens on the next revalidate call.
+    - Worst case offline-pirate window is one revalidation period (30 days).
+      Acceptable for MVP; a determined attacker could patch the binary anyway.
+
+Storage:
+    license.json lives in DATA_DIR (~/.noteminds) so reinstall preserves it.
+    Format:
+        {
+          "license_key": "LS-XXXX-...",
+          "machine_id":  "uuid4",
+          "token":       "body.sig",
+          "expires_at":  1736000000,
+          "last_check":  1733000000
+        }
+"""
+from __future__ import annotations
+
+import base64
+import json
+import os
+import time
+import uuid
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Literal, Optional
+
+import requests
+
+from config import DATA_DIR
+
+LICENSE_FILE = DATA_DIR / "license.json"
+DEFAULT_SERVER_URL = os.environ.get(
+    "NOTEMINDS_LICENSE_SERVER", "https://license.noteminds.app"
+)
+REQUEST_TIMEOUT = 15  # seconds — keep low so a dead server doesn't freeze app boot
+REVALIDATE_AFTER_DAYS = 25  # token TTL is 30; refresh a few days early when online
+
+State = Literal["unactivated", "active", "expired", "revoked", "network_error"]
+
+
+@dataclass
+class LicenseStatus:
+    state: State
+    license_key: Optional[str] = None
+    expires_at: Optional[int] = None
+    detail: Optional[str] = None
+
+    @property
+    def is_active(self) -> bool:
+        return self.state == "active"
+
+
+def _b64dec(s: str) -> bytes:
+    pad = "=" * (-len(s) % 4)
+    return base64.urlsafe_b64decode(s + pad)
+
+
+def _parse_exp(token: str) -> Optional[int]:
+    """Read `exp` out of a token without verifying signature.
+
+    Returns None on any decoding error — caller should treat that as expired.
+    """
+    try:
+        body, _sig = token.split(".", 1)
+        payload = json.loads(_b64dec(body))
+        return int(payload.get("exp", 0))
+    except (ValueError, json.JSONDecodeError, UnicodeDecodeError):
+        return None
+
+
+def _load() -> Optional[dict]:
+    try:
+        return json.loads(LICENSE_FILE.read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError, OSError):
+        return None
+
+
+def _save(data: dict) -> None:
+    LICENSE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    LICENSE_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+
+def get_machine_id() -> str:
+    """Stable per-install identifier. Persisted alongside the license so the
+    server sees the same machine_id across activations of this install."""
+    data = _load() or {}
+    mid = data.get("machine_id")
+    if mid:
+        return mid
+    mid = uuid.uuid4().hex
+    data["machine_id"] = mid
+    _save(data)
+    return mid
+
+
+def status() -> LicenseStatus:
+    """Pure-local check — no network. Use this on app boot to gate features."""
+    data = _load()
+    if not data or not data.get("token"):
+        return LicenseStatus(state="unactivated")
+    exp = data.get("expires_at") or _parse_exp(data["token"])
+    if not exp or exp < int(time.time()):
+        return LicenseStatus(
+            state="expired",
+            license_key=data.get("license_key"),
+            expires_at=exp,
+        )
+    return LicenseStatus(
+        state="active",
+        license_key=data.get("license_key"),
+        expires_at=exp,
+    )
+
+
+def activate(license_key: str, server_url: str = DEFAULT_SERVER_URL) -> LicenseStatus:
+    """Exchange a license key for an offline token via the license server."""
+    machine_id = get_machine_id()
+    try:
+        r = requests.post(
+            f"{server_url.rstrip('/')}/activate",
+            json={"license_key": license_key.strip(), "machine_id": machine_id},
+            timeout=REQUEST_TIMEOUT,
+        )
+    except requests.RequestException as e:
+        return LicenseStatus(state="network_error", detail=str(e))
+
+    if r.status_code == 404:
+        return LicenseStatus(state="unactivated", detail="unknown_license_key")
+    if r.status_code == 409:
+        return LicenseStatus(state="unactivated", detail="activation_limit_reached")
+    if r.status_code == 403:
+        return LicenseStatus(state="revoked", detail=r.json().get("detail", "revoked"))
+    if not r.ok:
+        return LicenseStatus(state="network_error", detail=f"http_{r.status_code}")
+
+    body = r.json()
+    data = _load() or {}
+    data.update({
+        "license_key": license_key.strip(),
+        "machine_id": machine_id,
+        "token": body["token"],
+        "expires_at": int(body["expires_at"]),
+        "last_check": int(time.time()),
+    })
+    _save(data)
+    return LicenseStatus(
+        state="active",
+        license_key=license_key.strip(),
+        expires_at=int(body["expires_at"]),
+    )
+
+
+def revalidate(server_url: str = DEFAULT_SERVER_URL) -> LicenseStatus:
+    """Ask the server for a fresh token. Used after the local one nears expiry
+    or to confirm a license hasn't been revoked. Network required."""
+    data = _load()
+    if not data or not data.get("token"):
+        return LicenseStatus(state="unactivated")
+
+    try:
+        r = requests.post(
+            f"{server_url.rstrip('/')}/revalidate",
+            json={"token": data["token"]},
+            timeout=REQUEST_TIMEOUT,
+        )
+    except requests.RequestException as e:
+        return LicenseStatus(
+            state="network_error",
+            license_key=data.get("license_key"),
+            expires_at=data.get("expires_at"),
+            detail=str(e),
+        )
+
+    if r.status_code == 401:
+        # Token rejected — could be tampering or just expired past grace.
+        return LicenseStatus(state="expired", license_key=data.get("license_key"))
+    if r.status_code == 403:
+        # License revoked server-side — burn the local file so we don't loop.
+        data.pop("token", None)
+        data.pop("expires_at", None)
+        _save(data)
+        return LicenseStatus(state="revoked", license_key=data.get("license_key"))
+    if not r.ok:
+        return LicenseStatus(state="network_error", detail=f"http_{r.status_code}")
+
+    body = r.json()
+    data["token"] = body["token"]
+    data["expires_at"] = int(body["expires_at"])
+    data["last_check"] = int(time.time())
+    _save(data)
+    return LicenseStatus(
+        state="active",
+        license_key=data.get("license_key"),
+        expires_at=int(body["expires_at"]),
+    )
+
+
+def should_revalidate() -> bool:
+    """True if the local token is within REVALIDATE_AFTER_DAYS of expiry.
+
+    Background worker calls this periodically; UI shouldn't have to think
+    about it.
+    """
+    s = status()
+    if s.state != "active" or s.expires_at is None:
+        return False
+    days_left = (s.expires_at - int(time.time())) / 86400
+    return days_left < (30 - REVALIDATE_AFTER_DAYS)
+
+
+def deactivate() -> None:
+    """Local-only: forget the token but keep machine_id stable. The
+    activation record on the server remains; the user can re-activate later."""
+    data = _load() or {}
+    for k in ("token", "expires_at", "last_check", "license_key"):
+        data.pop(k, None)
+    _save(data)

@@ -6,10 +6,12 @@ once the LS account is provisioned.
 """
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException
+import json
+
+from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from . import db, tokens
+from . import db, tokens, webhooks
 
 
 @asynccontextmanager
@@ -93,3 +95,29 @@ def revalidate(payload: RevalidateIn) -> ActivateOut:
         )
     tok = tokens.issue(parsed["lic"], parsed["mid"])
     return ActivateOut(status="ok", token=tok["token"], expires_at=tok["expires_at"])
+
+
+@app.post("/webhook/lemon")
+async def lemon_webhook(request: Request) -> dict:
+    raw = await request.body()
+    sig = request.headers.get("x-signature") or request.headers.get("X-Signature")
+    if not webhooks.verify_signature(raw, sig):
+        raise HTTPException(status_code=401, detail="bad_signature")
+
+    try:
+        payload = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        raise HTTPException(status_code=400, detail="invalid_json")
+
+    info = webhooks.extract_license(payload)
+    if info is None:
+        # Not an event we act on (e.g. order_created) — ack so LS stops retrying.
+        return {"status": "ignored"}
+
+    with db.connect() as conn:
+        conn.execute(
+            "INSERT OR IGNORE INTO licenses (license_key, email, lemon_order_id) "
+            "VALUES (?, ?, ?)",
+            (info["license_key"], info["email"], info["lemon_order_id"]),
+        )
+    return {"status": "ok", "license_key": info["license_key"]}

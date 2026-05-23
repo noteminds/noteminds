@@ -22,11 +22,26 @@ NOTEMINDS_LICENSE_SECRET=dev-secret uvicorn app.main:app --reload --port 8001
   token good for 30 days of offline use.
 - `POST /revalidate` — `{token}` → fresh `{token, expires_at}`. Called by the
   app every 30 days while online.
+- `POST /webhook/lemon` — Lemon Squeezy delivery endpoint. Verifies
+  `X-Signature` (HMAC-SHA256 hex of raw body, signed with
+  `LEMON_WEBHOOK_SECRET`). Acts on `license_key_created` events only and
+  upserts the license into the DB. Other events (e.g. `order_created`) are
+  acknowledged but ignored — LS license-key products fire
+  `license_key_created` after `order_created` and that's the one that
+  carries the actual key string.
+
+### Configuring Lemon Squeezy
+
+1. In LS dashboard → Settings → Webhooks → add endpoint
+   `https://license.noteminds.app/webhook/lemon`.
+2. Subscribe at minimum to `license_key_created`. (Subscribing to
+   `order_created` too is safe — we ignore it.)
+3. Copy the signing secret LS shows and put it in
+   `/etc/noteminds/license.env` as `LEMON_WEBHOOK_SECRET=...`.
+4. On the product, enable "License keys" so LS generates the key string.
 
 ## Day-1 scope (what's NOT here yet)
 
-- Lemon Squeezy webhook handler (`/webhook/lemon`) — lands Day 2 once the LS
-  account is provisioned and HMAC secret is known.
 - Admin endpoints (revoke, list activations) — out of MVP scope.
 - Rate limiting — handled at Caddy layer in prod.
 
@@ -47,7 +62,7 @@ python3.12 -m venv .venv
 User=noteminds
 WorkingDirectory=/opt/noteminds/license_server
 Environment=NOTEMINDS_LICENSE_DB=/var/lib/noteminds/license.sqlite
-EnvironmentFile=/etc/noteminds/license.env   # holds NOTEMINDS_LICENSE_SECRET
+EnvironmentFile=/etc/noteminds/license.env   # NOTEMINDS_LICENSE_SECRET + LEMON_WEBHOOK_SECRET
 ExecStart=/opt/noteminds/license_server/.venv/bin/uvicorn app.main:app \
     --host 127.0.0.1 --port 8001
 Restart=on-failure
