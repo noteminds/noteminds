@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>License — NoteMinds</title>
+<meta name="description" content="NoteMinds source is released under the Functional Source License (FSL-1.1-ALv2). Modify and audit it for personal use; auto-converts to Apache 2.0 two years after each release.">
+<meta name="theme-color" content="#F5F4ED">
+<link rel="canonical" href="https://noteminds.app/license">
+<link rel="icon" type="image/svg+xml" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="%23C96442"/><path d="M 12 50 L 12 22 Q 12 14 20 14 Q 26 14 30 22 L 32 26 L 34 22 Q 38 14 44 14 Q 52 14 52 22 L 52 50" fill="none" stroke="%23F5F4ED" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>'>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --coral:#C96442;
+  --coral-deep:#A04D31;
+  --coral-soft:rgba(201,100,66,0.10);
+  --cream:#F5F4ED;
+  --bg-2:#FAF8F1;
+  --paper:#FFFFFF;
+  --ink:#3D3929;
+  --ink-2:#6E6855;
+  --ink-3:#857F70;
+  --ink-4:#B5AE9C;
+  --border:#ECEAE0;
+  --border-2:#E0DCCC;
+  --editorial:#2A261C;
+  --warn:#B45309;
+  --sans:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;padding:0}
+body{
+  background:var(--cream);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:14.5px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+
+.container{max-width:780px;margin:0 auto;padding:0 24px}
+
+/* Nav */
+.nav{
+  position:sticky;top:0;z-index:30;
+  background:rgba(245,244,237,0.92);
+  backdrop-filter:saturate(140%) blur(8px);
+  border-bottom:1px solid transparent;
+  transition:border-color .2s;
+}
+.nav.scrolled{border-bottom-color:var(--border)}
+.nav .container{
+  max-width:1180px;
+  display:flex;align-items:center;justify-content:space-between;
+  height:60px;
+}
+.lockup{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.mark{
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--coral);border-radius:9px;
+}
+.mark--32{width:32px;height:32px}
+.mark--22{width:22px;height:22px}
+.mark--32 svg{width:20px;height:20px}
+.mark--22 svg{width:14px;height:14px}
+.wordmark{font-weight:700;letter-spacing:-0.01em;font-size:17px}
+.nav-links{display:flex;gap:24px}
+.nav-links a{
+  color:var(--ink-2);text-decoration:none;font-size:13.5px;font-weight:500;
+  transition:color .15s;
+}
+.nav-links a:hover{color:var(--ink)}
+
+/* Page */
+.page{padding:48px 0 80px}
+.eyebrow{
+  font-family:var(--mono);font-size:11px;letter-spacing:0.14em;
+  text-transform:uppercase;color:var(--coral-deep);font-weight:500;
+  margin:0 0 14px;
+}
+h1{
+  font-family:var(--sans);font-weight:800;
+  font-size:38px;line-height:1.1;letter-spacing:-0.02em;
+  color:var(--editorial);
+  margin:0 0 14px;
+}
+h2{
+  font-family:var(--sans);font-weight:700;
+  font-size:20px;letter-spacing:-0.01em;
+  color:var(--editorial);
+  margin:36px 0 12px;
+}
+.lede{
+  font-size:16.5px;color:var(--ink-2);line-height:1.6;
+  margin:0 0 32px;max-width:62ch;
+}
+
+/* TL;DR card */
+.tldr{
+  background:var(--paper);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:24px 28px;
+  margin:0 0 40px;
+  box-shadow:0 1px 0 rgba(0,0,0,0.02);
+}
+.tldr h2{margin-top:0}
+.tldr .tldr-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px 28px;
+  margin-top:8px;
+}
+.tldr .col h3{
+  font-size:13px;font-weight:700;
+  margin:0 0 8px;
+  font-family:var(--mono);
+  letter-spacing:0.06em;text-transform:uppercase;
+}
+.tldr .col.can h3{color:#15803D}
+.tldr .col.cant h3{color:var(--warn)}
+.tldr ul{margin:0;padding:0 0 0 18px;color:var(--ink-2);font-size:14px}
+.tldr ul li{margin-bottom:6px}
+.tldr .footnote{
+  margin-top:18px;
+  padding-top:16px;
+  border-top:1px solid var(--border);
+  color:var(--ink-3);font-size:13px;
+}
+.tldr .footnote code{
+  font-family:var(--mono);font-size:12px;
+  background:var(--bg-2);padding:1px 6px;border-radius:4px;
+}
+
+/* Quick facts */
+.facts{
+  display:flex;flex-wrap:wrap;gap:10px;
+  margin:0 0 36px;
+}
+.fact{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--bg-2);
+  border:1px solid var(--border);
+  border-radius:999px;
+  padding:6px 14px;
+  font-size:12.5px;color:var(--ink-2);
+  font-family:var(--mono);
+}
+.fact strong{color:var(--ink);font-weight:500}
+
+/* Source links */
+.source-row{
+  display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 32px;
+}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 16px;border-radius:8px;
+  font-size:13.5px;font-weight:600;text-decoration:none;
+  transition:transform .1s, box-shadow .15s;
+  border:1px solid transparent;
+}
+.btn--primary{background:var(--coral);color:var(--cream)}
+.btn--primary:hover{background:var(--coral-deep)}
+.btn--ghost{
+  background:transparent;color:var(--ink);
+  border-color:var(--border-2);
+}
+.btn--ghost:hover{border-color:var(--ink-3);background:var(--paper)}
+
+/* License text */
+.license-text{
+  background:var(--paper);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:32px 36px;
+  font-family:var(--mono);
+  font-size:13px;
+  line-height:1.7;
+  color:var(--ink);
+  white-space:pre-wrap;
+  word-wrap:break-word;
+  overflow-x:auto;
+}
+.license-text strong{
+  display:block;
+  font-family:var(--sans);
+  font-size:15px;
+  font-weight:700;
+  color:var(--editorial);
+  letter-spacing:-0.01em;
+  margin:18px 0 8px;
+}
+.license-text strong:first-child{margin-top:0}
+
+/* Footer */
+.footer{
+  background:var(--editorial);color:var(--cream);
+  padding:32px 0;margin-top:60px;
+  font-family:var(--mono);font-size:12px;letter-spacing:0.04em;
+}
+.footer .container{
+  max-width:1180px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:18px;
+}
+.footer-left{display:flex;align-items:center;gap:10px;color:#ACA593}
+.footer-left .wordmark{font-size:14px;color:var(--cream)}
+.footer-left .small{margin-left:8px}
+.footer-center{display:flex;gap:24px}
+.footer-center a{color:#D9D2C0;text-decoration:none;transition:color .15s}
+.footer-center a:hover{color:var(--cream)}
+.footer-right{color:#8A8472;font-size:11px}
+
+@media (max-width:680px){
+  h1{font-size:30px}
+  .nav-links{display:none}
+  .tldr .tldr-grid{grid-template-columns:1fr}
+  .license-text{padding:22px 18px;font-size:12.5px}
+  .footer .container{flex-direction:column;align-items:flex-start;gap:14px}
+}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="container">
+    <a href="/" class="lockup" aria-label="NoteMinds home">
+      <span class="mark mark--32" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><path d="M 12 50 L 12 22 Q 12 14 20 14 Q 26 14 30 22 L 32 26 L 34 22 Q 38 14 44 14 Q 52 14 52 22 L 52 50" fill="none" stroke="#F5F4ED" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="wordmark">NoteMinds</span>
+    </a>
+    <nav class="nav-right" aria-label="Primary">
+      <div class="nav-links">
+        <a href="/#features">Features</a>
+        <a href="/#privacy">Privacy</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/#faq">FAQ</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <div class="container">
+
+    <p class="eyebrow">License · FSL-1.1-ALv2</p>
+    <h1>What you can do with the NoteMinds source.</h1>
+    <p class="lede">
+      NoteMinds is released under the Functional Source License v1.1
+      with Apache 2.0 as the future license. The short version is below;
+      the legally binding text follows.
+    </p>
+
+    <div class="facts">
+      <span class="fact"><strong>License:</strong> FSL-1.1-ALv2</span>
+      <span class="fact"><strong>Copyright:</strong> 2026 NoteMinds</span>
+      <span class="fact"><strong>Becomes:</strong> Apache 2.0 after 2 years</span>
+    </div>
+
+    <div class="source-row">
+      <a class="btn btn--primary" href="https://github.com/noteminds/noteminds">View source on GitHub →</a>
+      <a class="btn btn--ghost" href="https://fsl.software/">About FSL</a>
+    </div>
+
+    <div class="tldr">
+      <h2>Plain-English summary</h2>
+      <p style="color:var(--ink-3);font-size:13px;margin:0 0 14px">
+        This summary is informational, not legal advice. The text below
+        is what binds.
+      </p>
+      <div class="tldr-grid">
+        <div class="col can">
+          <h3>You can</h3>
+          <ul>
+            <li>Read and audit the full source code.</li>
+            <li>Use it for yourself — personal, internal, or non-commercial.</li>
+            <li>Modify it; ship those changes for any non-competing use.</li>
+            <li>Use it for research, education, or evaluation.</li>
+            <li>Build internal tooling on top of it for a single customer (e.g. consulting work).</li>
+          </ul>
+        </div>
+        <div class="col cant">
+          <h3>You can't</h3>
+          <ul>
+            <li>Sell or host it as a product that competes with NoteMinds.</li>
+            <li>Sublicense it under different terms.</li>
+            <li>Strip the copyright or license notices.</li>
+            <li>Distribute it without including this license alongside.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footnote">
+        <strong style="font-weight:600;color:var(--ink-2);font-family:var(--sans);font-size:14px">Two years from now, each released version becomes Apache 2.0 automatically.</strong>
+        That's the <code>FSL → Apache</code> conversion: the source you read today
+        will be permissively licensed two years after its release date, with no
+        further action from us. If we disappear, the project lives.
+      </div>
+    </div>
+
+    <h2>Functional Source License, Version 1.1, ALv2 Future License</h2>
+    <div class="license-text"><strong>Abbreviation</strong>FSL-1.1-ALv2
+
+<strong>Notice</strong>Copyright 2026 NoteMinds
+
+Licensor: NoteMinds
+
+<strong>Purpose</strong>This license allows you to use and modify the software for any
+Permitted Purpose other than a Competing Use, and ensures that the
+software becomes available under an open source license after two
+years.
+
+<strong>Acceptance</strong>In order to receive this license, you must agree to its rules.
+The rules of this license are both obligations under that
+agreement and conditions to your license. You must not do anything
+with the software that triggers a rule that you cannot or will
+not follow.
+
+<strong>Permitted Purpose</strong>A Permitted Purpose is any purpose other than a Competing Use. A
+Competing Use means use of the software in or for a commercial
+product or service that competes with the software or any other
+product or service the Licensor offers using the software.
+
+Permitted Purposes specifically include, without limitation:
+
+  1. internal use and modification of the software by individuals
+     or legal entities;
+
+  2. distribution of the software for non-commercial purposes (for
+     example, for research, educational, or evaluation purposes);
+
+  3. professional services that use the software, such as consulting,
+     support, training, or hosted internal deployments for a single
+     customer, so long as the services do not compete with the
+     Licensor's products or services.
+
+<strong>Notices</strong>You must ensure that anyone who gets a copy of any part of the
+software from you also gets a copy of these terms, the copyright
+notice, and any additional notices delivered with the software.
+
+If you modify the software, you must include in any modified
+copies of the software prominent notices stating that you have
+modified the software.
+
+<strong>Redistribution</strong>The Permitted Purpose does not include making the software
+available to third parties as a commercial product or service.
+
+<strong>Changes and New Works, Recipients, and Sublicensing</strong>If you make changes or new works based on the software, you may
+use those changes or new works only for a Permitted Purpose and
+only under the terms of this license. You may give a copy of the
+software to anyone, but only with the entirety of this license
+attached. You may not sublicense the software under any other
+terms.
+
+<strong>Patents</strong>The Licensor grants you a license under any patent claims the
+Licensor can license, or becomes able to license, to use the
+software for a Permitted Purpose. If you make a written claim
+that the software infringes or contributes to infringement of any
+patent, your patent licenses for the software granted under these
+terms end immediately. If your company makes such a claim, your
+patent licenses end immediately for work on behalf of your
+company.
+
+<strong>Fair Use</strong>You may have "fair use" rights for the software under the law.
+These terms do not limit them.
+
+<strong>No Other Rights</strong>These terms do not allow you to sublicense or transfer any of
+your rights to anyone else, and do not imply any other licenses.
+
+<strong>Future License</strong>On the second anniversary of the date the software is first made
+available under this license (the "Change Date"), the software
+automatically becomes available under the Apache License, Version
+2.0 (the "Future License").
+
+For each released version of the software, the Change Date is two
+years after the date that version was first made available under
+this license.
+
+After the Change Date, you may continue to use the software under
+this license, or you may use it under the Future License.
+
+<strong>Termination</strong>If you violate the terms of this license, the license terminates
+automatically. If the Licensor provides you with notice of a
+violation and you cure the violation within 30 days of the notice,
+your license is reinstated.
+
+<strong>No Liability</strong>AS FAR AS THE LAW ALLOWS, THE SOFTWARE COMES AS IS, WITHOUT ANY
+WARRANTY OR CONDITION, AND THE LICENSOR WILL NOT BE LIABLE TO YOU
+FOR ANY DAMAGES ARISING OUT OF THESE TERMS OR THE USE OR NATURE
+OF THE SOFTWARE, UNDER ANY KIND OF LEGAL CLAIM.</div>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-left">
+      <span class="mark mark--22" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><path d="M 12 50 L 12 22 Q 12 14 20 14 Q 26 14 30 22 L 32 26 L 34 22 Q 38 14 44 14 Q 52 14 52 22 L 52 50" fill="none" stroke="#F5F4ED" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="wordmark">NoteMinds</span>
+      <span class="small">© 2026 NoteMinds</span>
+    </div>
+    <div class="footer-center">
+      <a href="https://github.com/noteminds/noteminds">GitHub</a>
+      <a href="/license">License</a>
+      <a href="mailto:hello@noteminds.app">Contact</a>
+    </div>
+    <div class="footer-right">OFFLINE BY DESIGN · 100% LOCAL · 0 CLOUD</div>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    var nav = document.getElementById('nav');
+    if(!nav) return;
+    window.addEventListener('scroll', function(){
+      if (window.scrollY > 32) nav.classList.add('scrolled');
+      else nav.classList.remove('scrolled');
+    }, {passive:true});
+  })();
+</script>
+
+</body>
+</html>
