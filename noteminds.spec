@@ -10,13 +10,17 @@ zstd compression at NSIS-wrap time):
 Output: dist\\NoteMinds\\NoteMinds.exe (+ supporting DLLs/data).
 
 Design notes:
-- Entry point is app.py (NiceGUI / FastAPI / uvicorn).
+- Entry point is launcher.py (tiny dual-mode wrapper). When invoked
+  normally the .exe opens a pywebview desktop window; when re-invoked
+  with --server it runs the NiceGUI server (app.py) via runpy. This
+  sidesteps NiceGUI's native=True multiprocessing.spawn crash on
+  Windows (transformers' lazy imports can't survive spawn).
 - All user-mutable state lives in %USERPROFILE%\\.noteminds (see config.py).
   The bundle is read-only at runtime.
 - GGUF model weights are NOT bundled. Phi-3.5-mini Q4_K_M is ~2.3 GB and
-  ships via a first-run downloader (TBD, Day 2 task). The bundle assumes
-  the user has dropped the GGUF into ~/.noteminds/models, or will be
-  prompted on first launch.
+  ships via a first-run downloader. The bundle assumes the user has
+  dropped the GGUF into ~/.noteminds/models, or will be prompted on
+  first launch.
 - CUDA wheels for llama-cpp-python / torch bundle their own DLLs; we just
   ride on collect_all to grab them.
 """
@@ -51,6 +55,9 @@ for pkg in (
     "nicegui",           # static assets bundled as package data
     "soundfile",         # libsndfile DLL
     "imageio_ffmpeg",    # ffmpeg.exe shipped as package data
+    "webview",           # pywebview — backend autodetect needs all submodules
+    "clr_loader",        # .NET CLR shim used by pythonnet → pywebview
+    "pythonnet",         # pywebview's Windows EdgeChromium backend
 ):
     try:
         d, b, h = collect_all(pkg)
@@ -69,8 +76,14 @@ for pkg in ("chromadb.utils", "chromadb.api"):
 # references from app.py, which PyInstaller catches, but list them explicitly
 # in case future code paths add lazy imports.
 hiddenimports += [
+    # app.py is the server entry point but it's invoked via runpy from
+    # launcher.py (--server mode), so static analysis can't follow the
+    # import chain. Listing it explicitly pulls app.py + everything it
+    # imports into the bundle.
+    "app",
     "ui_pkg",
     "ui_pkg.state",
+    "ui_pkg.splash",
     "ui_pkg.theme",
     "ui_pkg.widgets",
     "ui_pkg.routes",
@@ -82,7 +95,7 @@ hiddenimports += [
 ]
 
 a = Analysis(
-    [str(ROOT / "app.py")],
+    [str(ROOT / "launcher.py")],
     pathex=[str(ROOT)],
     binaries=binaries,
     datas=datas,
@@ -134,7 +147,11 @@ exe = EXE(
     bootloader_ignore_signals=False,
     strip=False,
     upx=False,
-    console=True,        # keep console for first builds — switch to False once stable
+    # Windowed mode: no flashing cmd window when the user clicks the
+    # desktop shortcut. The launcher captures stdout/stderr to
+    # %USERPROFILE%\\.noteminds\\launcher.log so we still get tracebacks
+    # for debugging. The server subprocess inherits the same redirect.
+    console=False,
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,
