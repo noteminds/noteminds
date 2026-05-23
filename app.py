@@ -6,8 +6,25 @@ sidebar, and lifecycle. Theme + state + routes + widgets live in ui_pkg/.
 """
 import asyncio
 import json
+import os
 from pathlib import Path
 from typing import Optional
+
+# Harden the Edge WebView2 runtime BEFORE NiceGUI / pywebview spawn it.
+# WebView2 is Chromium under the hood and inherits Edge's anonymous
+# "crash + perf" diagnostics by default. Disabling them keeps NoteMinds
+# honest to its "license-only outbound" promise without depending on
+# the user's Windows privacy settings. These flags affect ONLY the
+# embedded webview; pywebview reads the env var when it launches.
+#   - msEdgeTelemetry         : Microsoft diagnostic upload
+#   - domain-reliability      : Google-style domain availability beacons
+#   - no-pings                : suppress <a ping> hyperlink-auditing pings
+os.environ.setdefault(
+    "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
+    "--disable-features=msEdgeTelemetry "
+    "--disable-domain-reliability "
+    "--no-pings",
+)
 
 from nicegui import ui, app as ng_app
 
@@ -423,14 +440,22 @@ ng_app.on_startup(
 # ── Entry point ──────────────────────────────────────────────────────────────
 
 if __name__ in {"__main__", "__mp_main__"}:
+    # NoteMinds runs as an HTTP server here; the native desktop window
+    # is opened by launcher.py, which spawns this script as a subprocess
+    # and points pywebview at http://127.0.0.1:7860. The launcher pattern
+    # avoids NiceGUI native=True, whose multiprocessing.spawn child
+    # re-imports our transformers stack and crashes on Windows.
     ui.run(
-        host="0.0.0.0",
+        # Listen on loopback only — exposing 0.0.0.0 would let anyone on
+        # the LAN reach the user's notes. Override with NOTEMINDS_HOST
+        # if you need network access during dev.
+        host=os.environ.get("NOTEMINDS_HOST", "127.0.0.1"),
         port=7860,
         title="NoteMinds — Local AI Notes",
         favicon="static/mnemo-favicon.svg",
         dark=False,          # force light mode (we have a warm cream theme)
         reload=False,
-        show=False,          # don't auto-open browser (user already has it)
+        show=False,          # don't auto-open browser (launcher provides the window)
         show_welcome_message=False,  # don't print the "NiceGUI ready to go" message
         storage_secret="noteminds-local-secret",
     )
