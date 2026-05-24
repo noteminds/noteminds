@@ -54,6 +54,18 @@ os.environ.setdefault(
 # control off to app.py and we never reach the webview code below.
 if "--server" in sys.argv:
     sys.argv = [a for a in sys.argv if a != "--server"]
+    # Force line-buffered stdout/stderr. The parent passes PYTHONUNBUFFERED=1
+    # in env, but PyInstaller's frozen interpreter doesn't always honor it
+    # consistently — and when stdout is redirected to a file (which it is,
+    # via subprocess.Popen(stdout=log_f)), Python falls back to full
+    # buffering. Without this, the "NoteMinds ready." marker stays in the
+    # process's stdout buffer indefinitely and launcher._wait_for_server
+    # times out after 5 minutes even though the app is fully running.
+    try:
+        sys.stdout.reconfigure(line_buffering=True)
+        sys.stderr.reconfigure(line_buffering=True)
+    except (AttributeError, ValueError):
+        pass
     import runpy
     runpy.run_module("app", run_name="__main__", alter_sys=True)
     sys.exit(0)
