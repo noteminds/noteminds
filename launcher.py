@@ -359,6 +359,9 @@ def _wait_for_server(host: str, port: int, proc: subprocess.Popen,
     last_label = "Loading model and indexes…"
 
     READY_MARKER = "NoteMinds ready"
+    # init_backend prints this on its except path so we can fail fast
+    # instead of timing out after 5 minutes on a frozen splash.
+    FAIL_MARKER = "INIT_FAILED:"
     # Skip lines that are pure progress-bar noise from tqdm/huggingface_hub.
     # They scroll fast and don't tell the user anything actionable.
     NOISE_PATTERNS = ("it/s]", "%|", "B/s]")
@@ -379,6 +382,14 @@ def _wait_for_server(host: str, port: int, proc: subprocess.Popen,
                     f.seek(log_pos)
                     chunk = f.read()
                     log_pos += len(chunk)
+                if FAIL_MARKER in chunk:
+                    # Extract everything after the marker for the message.
+                    idx = chunk.find(FAIL_MARKER) + len(FAIL_MARKER)
+                    tail = chunk[idx:].splitlines()
+                    detail = tail[0].strip() if tail else "unknown error"
+                    return (f"NoteMinds couldn't finish starting: "
+                            f"{detail}. See server.log for the full "
+                            f"traceback.")
                 if READY_MARKER in chunk:
                     progress_cb(98, "Almost ready…")
                     # Belt-and-braces: confirm the port is actually
@@ -502,8 +513,9 @@ def main() -> int:
                 resizable=True,
                 confirm_close=False,
                 hidden=True,
-                x=(1920 - 1280) // 2,
-                y=(1080 - 800) // 2,
+                # Let the OS center on the primary monitor — hardcoding
+                # x/y assumed 1080p and pushed the window off-screen on
+                # 1366×768 laptops (still common on cheap Win11 hardware).
             )
 
             def _on_main_loaded() -> None:

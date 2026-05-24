@@ -37,6 +37,24 @@ import requests
 from config import DATA_DIR
 
 
+def _safe_json(response) -> Optional[dict]:
+    """Return parsed JSON or None — never raise. Hetzner's Caddy occasionally
+    returns plain-text or HTML error pages during deploys; we'd rather show
+    a clean message than a Python traceback in Settings UI."""
+    try:
+        parsed = response.json()
+    except (ValueError, json.JSONDecodeError):
+        return None
+    return parsed if isinstance(parsed, dict) else None
+
+
+def _safe_detail(response, fallback: str) -> str:
+    body = _safe_json(response)
+    if body and isinstance(body.get("detail"), str):
+        return body["detail"]
+    return fallback
+
+
 def _log_network(endpoint: str, kind: str, status: str, detail: str = "") -> None:
     """Best-effort hook into privacy_monitor. Failures are swallowed — the
     network log is for transparency, not correctness, and license_client must
@@ -187,11 +205,18 @@ def activate(license_key: str, server_url: str = DEFAULT_SERVER_URL) -> LicenseS
     if r.status_code == 409:
         return LicenseStatus(state="unactivated", detail="activation_limit_reached")
     if r.status_code == 403:
-        return LicenseStatus(state="revoked", detail=r.json().get("detail", "revoked"))
+        return LicenseStatus(state="revoked", detail=_safe_detail(r, "revoked"))
     if not r.ok:
         return LicenseStatus(state="network_error", detail=f"http_{r.status_code}")
 
-    body = r.json()
+    body = _safe_json(r)
+    if not body or "token" not in body or "expires_at" not in body:
+        # Malformed 200 (proxy mid-deploy, HTML error page) — don't raise
+        # in Settings UI; surface a clean network error instead.
+        return LicenseStatus(
+            state="network_error",
+            detail="server_returned_malformed_response",
+        )
     data = _load() or {}
     data.update({
         "license_key": license_key.strip(),
@@ -245,7 +270,14 @@ def revalidate(server_url: str = DEFAULT_SERVER_URL) -> LicenseStatus:
     if not r.ok:
         return LicenseStatus(state="network_error", detail=f"http_{r.status_code}")
 
-    body = r.json()
+    body = _safe_json(r)
+    if not body or "token" not in body or "expires_at" not in body:
+        return LicenseStatus(
+            state="network_error",
+            license_key=data.get("license_key"),
+            expires_at=data.get("expires_at"),
+            detail="server_returned_malformed_response",
+        )
     data["token"] = body["token"]
     data["expires_at"] = int(body["expires_at"])
     data["last_check"] = int(time.time())

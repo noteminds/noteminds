@@ -109,6 +109,26 @@ async def lemon_webhook(request: Request) -> dict:
     except (UnicodeDecodeError, json.JSONDecodeError):
         raise HTTPException(status_code=400, detail="invalid_json")
 
+    # Idempotency: LS retries any 5xx for ~3 days and a captured
+    # (body, sig) pair replays validly. Drop duplicate event_ids before
+    # any side effect.
+    meta = payload.get("meta") or {}
+    event_id = meta.get("event_id")
+    event_name = meta.get("event_name") or ""
+    if event_id:
+        with db.connect() as conn:
+            seen = conn.execute(
+                "SELECT 1 FROM webhook_events WHERE event_id = ?",
+                (str(event_id),),
+            ).fetchone()
+            if seen:
+                return {"status": "duplicate", "event_id": str(event_id)}
+            conn.execute(
+                "INSERT INTO webhook_events (event_id, event_name) "
+                "VALUES (?, ?)",
+                (str(event_id), str(event_name)),
+            )
+
     info = webhooks.extract_license(payload)
     if info is None:
         # Not an event we act on (e.g. order_created) — ack so LS stops retrying.

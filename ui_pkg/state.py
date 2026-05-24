@@ -157,6 +157,12 @@ def init_backend() -> None:
         print("Loading embedding model (all-MiniLM-L6-v2)...")
         _vector_store = NoteVectorStore()
 
+        # Run any pending schema migrations before downstream code reads
+        # rows. Idempotent — rows already at SCHEMA_VERSION are skipped.
+        import migrations
+        _set_init("Migrating notes…", 65)
+        migrations.run_all(_vector_store)
+
         _set_init("Loading study deck…", 70)
         _deck = srs.CardDeck()
 
@@ -198,8 +204,12 @@ def init_backend() -> None:
         _init_state["done"] = True
         print("\nNoteMinds ready.\n")
     except Exception as e:
+        import sys as _sys
         import traceback
         _init_state["phase"] = "error"
         _init_state["error"] = str(e) or e.__class__.__name__
-        print(f"\n[noteminds] init_backend failed: {e}")
+        # Distinct stderr marker so launcher.py can spot the failure in
+        # server.log and surface it instead of waiting out STARTUP_TIMEOUT_S.
+        print(f"\n[noteminds] INIT_FAILED: {e}", file=_sys.stderr)
+        traceback.print_exc(file=_sys.stderr)
         traceback.print_exception(type(e), e, e.__traceback__)

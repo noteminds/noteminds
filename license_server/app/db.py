@@ -28,6 +28,16 @@ CREATE TABLE IF NOT EXISTS activations (
     last_seen_at      TEXT NOT NULL DEFAULT (datetime('now')),
     PRIMARY KEY (license_key, machine_id)
 );
+
+-- Webhook idempotency: LS retries on any 5xx with exponential backoff for
+-- ~3 days, and replay of a captured (raw_body, signature) pair is also
+-- valid HMAC. Storing meta.event_id and skipping repeats means a single
+-- license_key_created event can never create two rows or two activations.
+CREATE TABLE IF NOT EXISTS webhook_events (
+    event_id          TEXT PRIMARY KEY,
+    event_name        TEXT NOT NULL,
+    received_at       TEXT NOT NULL DEFAULT (datetime('now'))
+);
 """
 
 
