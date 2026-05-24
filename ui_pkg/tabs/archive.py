@@ -667,5 +667,7 @@ def build_archive_tab():
 
     # Initial load (deferred so vector_store is wired up by the time we run)
     ui.timer(0.05, _reload, once=True)
-    # Auto-refresh so notes/contacts created from the chat tab appear here too.
-    ui.timer(5.0, _reload)
+    # Auto-refresh so notes/contacts created from the chat tab appear here
+    # too. 30s, not 5s — the timer ticks even on other tabs and the archive
+    # rarely changes mid-session; 5s was 6× the necessary load.
+    ui.timer(30.0, _reload)

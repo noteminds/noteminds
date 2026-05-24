@@ -463,9 +463,9 @@ def build_tasks_tab():
     filter_select.on("update:model-value", lambda _e=None: load_tasks())
 
     load_tasks()
-    # Auto-refresh every 3 seconds so newly-created tasks appear without
-    # the user having to click anything.
-    ui.timer(3.0, load_tasks)
+    # Auto-refresh every 15s — Mnemo creates tasks via tool calls and they
+    # show up on next refresh. 3s was background churn for all 13 other tabs.
+    ui.timer(15.0, load_tasks)
 
 
 # ── Tab: Privacy ─────────────────────────────────────────────────────────────

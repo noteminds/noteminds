@@ -482,7 +482,9 @@ def build_privacy_tab():
         )
 
     render_stats()
-    ui.timer(3.0, render_stats)
+    # 15s — privacy log entries appear on rare network calls (license
+    # check every 30 days); refreshing every 3s was background churn.
+    ui.timer(15.0, render_stats)
 
 
 # ── Tab: Schedule ────────────────────────────────────────────────────────────

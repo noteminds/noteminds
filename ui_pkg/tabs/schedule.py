@@ -503,7 +503,9 @@ def build_schedule_tab():
     new_event_btn.on("click", lambda: new_event_dialog.open())
     render()
     # Auto-refresh so Mnemo-created events appear without a manual click.
-    ui.timer(3.0, render)
+    # 15s — Mnemo-created events are rare; full re-render every 3s was
+    # over-eager. User actions trigger render() directly.
+    ui.timer(15.0, render)
 
 
 # ── Tab: Photo Note (vision) ─────────────────────────────────────────────────

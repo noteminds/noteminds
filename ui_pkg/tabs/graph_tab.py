@@ -735,7 +735,11 @@ def build_graph_tab():
                 if last:
                     _on_node_click(last)
 
-        ui.timer(0.25, _poll_click)
+        # 0.5s, not 0.25s — _poll_click reads a module-level state set by
+        # the Cytoscape JS callback. Faster polling doesn't make clicks
+        # feel any snappier (250ms vs 500ms is below perception threshold
+        # for non-interactive feedback) but doubles the timer load.
+        ui.timer(0.5, _poll_click)
 
         def _show_side_panel(open_: bool):
             """Toggle the right drawer + reflow grid + resize Cytoscape."""
@@ -1493,7 +1497,9 @@ def build_graph_tab():
                 transcript_label.text = f"Heard: \"{text}\""
                 _interpret_voice_command(text)
 
-        ui.timer(0.5, _poll_voice)
+        # 2s, not 0.5s — voice commands fire seconds apart at best; 500ms
+        # polling ran constantly across all tabs for a rarely-used feature.
+        ui.timer(2.0, _poll_voice)
 
         def _interpret_voice_command(text: str):
             """Map a transcribed phrase to a Cytoscape focus action.
