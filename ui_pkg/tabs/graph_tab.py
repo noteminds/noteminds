@@ -936,7 +936,7 @@ def build_graph_tab():
                 state["selected_id"] = None
                 _show_side_panel(False)
                 goal_actions.style("display:none;")
-                ui.notify("Goal deleted", type="positive")
+                ui.notify("Goal deleted", type="positive", position="bottom")
                 rebuild_graph()
             except Exception as e:
                 notify_error("Couldn't delete that goal.", e, position="center")
@@ -944,7 +944,7 @@ def build_graph_tab():
         def save_selected():
             nid = state["selected_id"]
             if not nid:
-                ui.notify("Click a node first", type="warning")
+                ui.notify("Click a node first", type="warning", position="bottom")
                 return
             # Goals are managed via their own dialog, never via the
             # notes Edit accordion. Silently route accidental saves to the
@@ -956,7 +956,7 @@ def build_graph_tab():
                         title=title_input.value or "",
                         description=content_area.value or "",
                     )
-                    ui.notify("Goal saved", type="positive")
+                    ui.notify("Goal saved", type="positive", position="bottom")
                     rebuild_graph()
                 except Exception as e:
                     notify_error("Couldn't save that goal.", e, position="center")
@@ -972,10 +972,10 @@ def build_graph_tab():
                     nid, text=content_area.value or None,
                     metadata_patch=new_meta,
                 )
-                ui.notify("Note saved. Rebuilding graph…", type="positive")
+                ui.notify("Note saved. Rebuilding graph…", type="positive", position="bottom")
                 rebuild_graph()
             except KeyError:
-                ui.notify("Note not found in store", type="negative")
+                ui.notify("Note not found in store", type="negative", position="bottom")
             except Exception as e:
                 notify_error("Couldn't save that note.", e, position="center")
 
@@ -994,14 +994,14 @@ def build_graph_tab():
                 title_input.value = ""
                 content_area.value = ""
                 _show_side_panel(False)
-                ui.notify("Note deleted", type="positive")
+                ui.notify("Note deleted", type="positive", position="bottom")
                 rebuild_graph()
             except Exception as e:
                 notify_error("Couldn't delete that note.", e, position="center")
 
         def set_path_src():
             if not state["selected_id"]:
-                ui.notify("Select a node first", type="warning")
+                ui.notify("Select a node first", type="warning", position="bottom")
                 return
             state["path_src"] = state["selected_id"]
             path_status.text = (
@@ -1013,11 +1013,11 @@ def build_graph_tab():
             src = state["path_src"]
             dst = state["selected_id"]
             if not src or not dst or src == dst:
-                ui.notify("Need two different nodes", type="warning")
+                ui.notify("Need two different nodes", type="warning", position="bottom")
                 return
             path = graph_mod.shortest_path(state["graph"], src, dst)
             if not path:
-                ui.notify("No path between these nodes", type="warning")
+                ui.notify("No path between these nodes", type="warning", position="bottom")
                 path_status.text = "No path found."
                 return
             path_status.text = (
@@ -1065,7 +1065,7 @@ def build_graph_tab():
 
         async def weekly_digest():
             if digest_state["busy"]:
-                ui.notify("Digest already generating", type="warning")
+                ui.notify("Digest already generating", type="warning", position="bottom")
                 return
             digest_state["busy"] = True
             stats_label.text = "Generating weekly digest…"
@@ -1120,7 +1120,7 @@ def build_graph_tab():
                 clean = model_manager.strip_tool_tokens(text)
                 digest_md.content = "**Weekly recap**\n\n" + clean
                 stats_label.text = ""
-                ui.notify("Digest ready", type="positive")
+                ui.notify("Digest ready", type="positive", position="bottom")
             except Exception as e:
                 digest_md.content = ("**Couldn't generate the digest.** "
                                      "The model may be busy — try again "
@@ -1137,7 +1137,7 @@ def build_graph_tab():
             then add them to the graph as diamond nodes linked to source notes."""
             data = _shared._vector_store.notes_col.get(include=["documents", "metadatas"])
             if not data.get("ids"):
-                ui.notify("Add some notes first", type="warning")
+                ui.notify("Add some notes first", type="warning", position="bottom")
                 return
             # Sample up to 20 notes for the prompt (kept smaller than before so
             # E2B's 8K context doesn't spill — the prompt was hanging on long
@@ -1234,7 +1234,7 @@ def build_graph_tab():
                 f"{g['stats']['n_edges']} links · "
                 f"{new_concepts} new concept(s)"
             )
-            ui.notify(f"Added {new_concepts} concept nodes", type="positive")
+            ui.notify(f"Added {new_concepts} concept nodes", type="positive", position="bottom")
 
         # ── Obsidian vault export (Phase 8) ──
         def export_vault():
@@ -1246,7 +1246,7 @@ def build_graph_tab():
             try:
                 graph_mod.export_to_obsidian_zip(g, _shared._vector_store, out)
                 ui.download(str(out), filename=out.name)
-                ui.notify("Obsidian vault exported", type="positive")
+                ui.notify("Obsidian vault exported", type="positive", position="bottom")
             except Exception as e:
                 notify_error("Couldn't export the vault.", e, position="center")
 
@@ -1370,7 +1370,7 @@ def build_graph_tab():
         def _save_goal():
             title = (goal_title_in.value or "").strip()
             if not title:
-                ui.notify("Title required", type="warning")
+                ui.notify("Title required", type="warning", position="bottom")
                 return
             # Include any user-picked ids that weren't in the suggestion list
             linked = list(picked_ids)
@@ -1382,14 +1382,14 @@ def build_graph_tab():
                         description=goal_desc_in.value or "",
                         linked_note_ids=linked,
                     )
-                    ui.notify("Goal updated", type="positive")
+                    ui.notify("Goal updated", type="positive", position="bottom")
                 else:
                     state["goals_repo"].create(
                         title=title,
                         description=goal_desc_in.value or "",
                         linked_note_ids=linked,
                     )
-                    ui.notify("Goal created", type="positive")
+                    ui.notify("Goal created", type="positive", position="bottom")
                 goal_dialog.close()
                 rebuild_graph()
             except Exception as e:
