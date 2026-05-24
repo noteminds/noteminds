@@ -159,9 +159,33 @@ def init_backend() -> None:
 
         # Run any pending schema migrations before downstream code reads
         # rows. Idempotent — rows already at SCHEMA_VERSION are skipped.
+        # Run in a thread with a hard cap so a slow Chroma backfill can't
+        # block app boot indefinitely; if it doesn't finish, the user can
+        # re-run it manually via `python migrations.py`.
+        import threading
         import migrations
         _set_init("Migrating notes…", 65)
-        migrations.run_all(_vector_store)
+        print("Running schema migrations (max 30s)...", flush=True)
+        _mig_result = {}
+
+        def _run_mig():
+            try:
+                _mig_result["ok"] = migrations.run_all(_vector_store)
+            except Exception as e:
+                _mig_result["err"] = str(e)
+
+        t = threading.Thread(target=_run_mig, daemon=True)
+        t.start()
+        t.join(timeout=30)
+        if t.is_alive():
+            print("WARNING: migrations did not finish in 30s — skipping. "
+                  "Run `python migrations.py` manually if upgrading from "
+                  "v0.1.x.", flush=True)
+        elif "err" in _mig_result:
+            print(f"WARNING: migrations failed ({_mig_result['err']}). "
+                  "App will continue.", flush=True)
+        else:
+            print(f"Migrations done: {_mig_result.get('ok')}", flush=True)
 
         _set_init("Loading study deck…", 70)
         _deck = srs.CardDeck()
