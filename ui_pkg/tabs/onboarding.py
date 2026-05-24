@@ -251,8 +251,13 @@ def maybe_show_onboarding(force: bool = False):
         )
         if step == 0:
             back_btn.classes(add="nm-hidden")
+            # First slide: rename Next to "Get Started" so first-run users
+            # notice the primary action instead of accidentally clicking
+            # Skip tour. Same button, louder label.
+            next_btn.set_text("Get Started")
         else:
             back_btn.classes(remove="nm-hidden")
+            next_btn.set_text("Next")
         # Last slide: hide Next, show the 3-CTA row instead.
         is_last = step == len(STEPS) - 1
         if is_last:

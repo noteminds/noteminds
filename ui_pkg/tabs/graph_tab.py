@@ -309,10 +309,25 @@ def build_graph_tab():
                         '<div style="font-weight:600;color:var(--nm-text-2);">'
                         "No knowledge graph yet</div>"
                         '<div style="font-size:12px;max-width:320px;'
-                        'color:var(--nm-text-3);">Add a few notes from the '
-                        "Add Note tab, then click Rebuild to see how they "
-                        "connect.</div>"
+                        'color:var(--nm-text-3);">Add a few notes first, '
+                        "then click Rebuild to see how they connect.</div>"
                     )
+                    # Real button instead of plain-text "Add Note tab"
+                    # reference — one click jumps users to where they can
+                    # actually start. Wrapped in a div so pointer-events
+                    # are re-enabled (parent has pointer-events:none for
+                    # the canvas underneath).
+                    def _go_add():
+                        cb = getattr(_shared, "_activate_tab", None)
+                        if callable(cb):
+                            cb("Add Note")
+                    with ui.element("div").style(
+                        "pointer-events:auto;margin-top:6px;"
+                    ):
+                        ui.button("Add your first note",
+                                  icon="note_add",
+                                  on_click=_go_add) \
+                            .props("color=orange-9 unelevated")
 
                 # Legend overlay (bottom-left)
                 ui.html(

@@ -644,15 +644,28 @@ def _build_settings_diagnostics_panel():
     _render_diag()
 
     with ui.row().classes("no-wrap").style("gap:8px;"):
-        def _reload_model():
+        # Forward-declared so the async handler can flip its loading state.
+        # model_manager.reload() blocks for ~10s while the GGUF is re-mapped;
+        # without a spinner the UI looks frozen. Run on a thread + Quasar
+        # "loading" prop so the button shows a spinner and ignores clicks.
+        reload_btn = None
+
+        async def _reload_model():
+            if reload_btn is None:
+                return
+            reload_btn.props("loading disable")
             try:
-                model_manager.reload()
+                await asyncio.to_thread(model_manager.reload)
                 ui.notify("Model reload requested", position="bottom")
             except Exception as ex:
                 notify_error("Couldn't reload the model — try restarting "
                              "NoteMinds.", ex)
-        ui.button("Reload model", icon="refresh", on_click=_reload_model) \
-            .props("flat color=orange-9")
+            finally:
+                reload_btn.props(remove="loading disable")
+
+        reload_btn = ui.button(
+            "Reload model", icon="refresh", on_click=_reload_model,
+        ).props("flat color=orange-9")
 
         def _copy_diag():
             rows = _collect_rows()

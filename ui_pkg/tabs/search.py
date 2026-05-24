@@ -225,20 +225,55 @@ def build_search_tab():
 
         results_wrap.clear()
         if not q:
+            # Zero-notes branch: typing a query into an empty store can only
+            # ever return nothing — surface that up-front and offer a one-click
+            # jump to Add Note instead of the generic "type to search" hint.
+            note_count = 0
+            try:
+                vs = _shared._vector_store
+                if vs is not None:
+                    note_count = vs.notes_col.count()
+            except Exception:
+                # Count failure is non-fatal — fall through to the normal hint.
+                note_count = -1
             with results_wrap:
-                ui.html(
-                    '<div class="nm-empty">'
-                    '<div class="nm-empty__icon">'
-                    '<span class="material-icons" style="font-size:44px;">'
-                    "search</span></div>"
-                    '<div class="nm-empty__title">Search your notes</div>'
-                    '<div class="nm-empty__hint">Type any keyword above. '
-                    "Mnemo finds semantically similar notes locally — no "
-                    "cloud lookups.</div>"
-                    '<div class="nm-empty__example">"q3 roadmap" · "anna" · '
-                    '"kaggle"</div>'
-                    "</div>"
-                )
+                if note_count == 0:
+                    with ui.element("div").classes("nm-empty"):
+                        ui.html(
+                            '<div class="nm-empty__icon">'
+                            '<span class="material-icons" '
+                            'style="font-size:44px;">note_add</span></div>'
+                            '<div class="nm-empty__title">'
+                            "No notes yet</div>"
+                            '<div class="nm-empty__hint">Add a few notes '
+                            "first — Mnemo searches semantically across "
+                            "your own writing, so the store needs content "
+                            "to look through.</div>"
+                        )
+                        def _go_add():
+                            cb = getattr(_shared, "_activate_tab", None)
+                            if callable(cb):
+                                cb("Add Note")
+                        ui.button("Add your first note",
+                                  icon="note_add",
+                                  on_click=_go_add) \
+                            .props("color=orange-9 unelevated") \
+                            .style("margin-top:14px;")
+                else:
+                    ui.html(
+                        '<div class="nm-empty">'
+                        '<div class="nm-empty__icon">'
+                        '<span class="material-icons" '
+                        'style="font-size:44px;">search</span></div>'
+                        '<div class="nm-empty__title">'
+                        "Search your notes</div>"
+                        '<div class="nm-empty__hint">Type any keyword '
+                        "above. Mnemo finds semantically similar notes "
+                        "locally — no cloud lookups.</div>"
+                        '<div class="nm-empty__example">"q3 roadmap" · '
+                        '"anna" · "kaggle"</div>'
+                        "</div>"
+                    )
             return
         if not kept:
             _render_empty(
