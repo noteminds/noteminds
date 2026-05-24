@@ -8,7 +8,7 @@ from pathlib import Path
 # tagging a release; UI (Settings → About) and any future installer/landing
 # integrations read this constant. License is FSL-1.1-ALv2 (auto-Apache 2.0
 # after 2 years) — see https://noteminds.app/license.
-VERSION = "0.2.1"
+VERSION = "0.2.2"
 LICENSE_NAME = "FSL-1.1-ALv2"
 
 # ── Filesystem layout ────────────────────────────────────────────────────────

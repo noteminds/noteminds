@@ -18,7 +18,7 @@
 ;   - wait for the first-run downloader (Day 2 deliverable).
 
 #define MyAppName "NoteMinds"
-#define MyAppVersion "0.2.1"
+#define MyAppVersion "0.2.2"
 #define MyAppPublisher "NoteMinds"
 #define MyAppURL "https://noteminds.app"
 #define MyAppExeName "NoteMinds.exe"
