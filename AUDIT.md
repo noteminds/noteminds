@@ -1,98 +1,85 @@
-# NoteMinds — Code Audit (Day 0, 22 May 2026)
+# NoteMinds — Code Audit (Day 3, 24 May 2026)
+
+> Supersedes the original Day-0 audit (22 May). The three blockers it
+> opened are resolved; this rewrite reflects the actual launch-readiness
+> state with 23 days to BIG LAUNCH (Tue 16 Jun 2026).
 
 ## TL;DR
 
-Code is **significantly more mature** than handoff doc section 12 suggests. App is already modularized into `ui_pkg/tabs/` with 14 tabs, including ones the handoff doc claims need to be built (onboarding, import). The 28-day plan should be **revised downward** in technical scope — we have less to build than the doc implies, more to polish and ship.
+Product is shippable in mechanics: model swapped, packaged, installable,
+licensable. **Remaining work is verification, not construction.** The
+critical path is: (1) browser smoke of the recent UX polish, (2) VM
+smoke of the 0.2.1 installer, (3) record the Lemon Squeezy demo video,
+(4) wait on LS KYC approval to wire the real checkout URL.
 
-## What I read
+## Resolved since the Day-0 audit
 
-`config.py`, `requirements.txt`, `model_manager.py` (full), `app.py` (top), file listing of root + `ui_pkg/tabs/`, function signatures of all .py files (via grep), `import_.py` + `onboarding.py` (top).
-
-## Reality vs handoff doc
-
-| Handoff doc says | Reality |
+| Day-0 blocker | Resolution |
 |---|---|
-| `app.py` is the monolith with all UI | `app.py` is a thin shell, 230 lines. Real UI lives in `ui_pkg/tabs/*.py` |
-| Importers exist but "need UI" | **`ui_pkg/tabs/import_.py` exists** — needs quality audit, not new build |
-| Onboarding to be built | **`ui_pkg/tabs/onboarding.py` exists** — needs quality audit |
-| 28 source files | Closer to 40+ source files including ui_pkg, graph, repositories layer |
-| No mention of graph features | `graph.py` (36KB) + `graph.json` (135KB) + `graph_tab.py` + `cytoscape_js.py` — full knowledge graph UI |
-| No data layer mentioned | `repositories.py`, `schemas.py`, `migrations.py`, `user_memory.py` exist |
-| No reranking | `rerank.py` exists (~8KB) — semantic search reranker |
-| Single Kokoro voice | 5 .wav voice samples present (bella/emma/isabella/nova/sarah) — voice selection likely implemented |
+| Gemma 4 gated everywhere | Swapped to Phi-3.5-mini + `MODEL_REGISTRY` (commit `e1bc534`) |
+| No installer / installation hostile | PyInstaller bundle + Inno Setup wrapper → `NoteMinds-Setup-0.2.1.exe` (~647 MB) |
+| No license system | Lemon Squeezy webhook → FastAPI/SQLite license server + in-app client (`license_client.py`, `license_server/`); HMAC offline tokens |
+| No git / no remote | Pushed to `https://github.com/noteminds/noteminds.git`, branch `main` up to date |
+| User data committed to repo | Cleaned; `~/.noteminds/` separated via `DATA_DIR` (commit `699e2ea`) |
+| Kaggle leftovers in root | Moved to `archive/` (commit `d80cca1`) |
+| `wifi_sync.py` in root | Moved to `experimental/` |
+| No tests | 6 smoke tests in `tests/` (model, hardware, importers, license, network log, demo gating) |
+| No landing page | `landing/index.html` + `landing/license.html` (deployed at noteminds.app) |
+| Hardcoded model in error message | `model_manager.py` first-run interactive downloader (commit `b4a5a35`) |
 
-## What works (likely, based on file maturity)
+## What's actually built (as of HEAD `3320c5d`)
 
-- **Model inference** — `model_manager.py` is production-quality: thread-safe lock, GBNF grammar fallback for tool calls, flash_attn + KV quant performance tweaks, NVML VRAM reporting, robust output cleanup (emoji/special-token stripping)
-- **UI shell** — 14 tabs, light/dark theme, proper modularization, brand SVG mark
-- **Privacy monitor** — `privacy_monitor.py` + `privacy_log.json` (last update 20 May)
-- **Education stack** — quiz, SRS, study plan, analytics, gap detector all present
-- **Voice** — Whisper + Kokoro pipeline mature
-- **Vector + graph** — Chroma + graph layer with rebuild hooks
-- **Importers** — Apple Notes, Google Keep, Obsidian/Markdown all implemented as modules
-- **Migrations** — `migrations.py` suggests data schema evolved already, with v2 migration
+- **Runtime**: 14 NiceGUI tabs in `ui_pkg/tabs/`, splash + async backend init, pywebview-native launcher (`launcher.py`) that solves the Windows-spawn transformers-import crash via split-process design
+- **Model layer**: thread-safe `model_manager.py`, MODEL_REGISTRY with Phi-3.5-mini default, hardware autodetect picks model per VRAM/RAM
+- **Data**: ChromaDB vector store (CPU MiniLM), graph (`graph.py` + cytoscape), repositories/schemas/migrations, importers (Apple Notes, Google Keep, Obsidian/Markdown — wired into Import tab)
+- **Voice**: Whisper STT + Kokoro TTS, voice picker
+- **Education**: quiz engine, SRS, study plan, analytics, gap detector
+- **Monetization**: license server skeleton (FastAPI + SQLite + HMAC), in-app client, demo-mode + hard-gate logic, Settings → Account UI
+- **Privacy**: monitor logging every outbound call, plain-English /license page (FSL-1.1-ALv2 → auto-Apache after 2y)
+- **Packaging**: `noteminds.spec` tuned (excludes that don't crash), Inno Setup `noteminds.iss`, per-user ISCC path documented, `SMOKE_TEST.md` checklist
 
-## Critical issues (must-fix before launch)
+## Open issues — Critical (launch-blocking)
 
-### 🔴 Blocker #1 — Gemma 4 hardcoded everywhere
+### 🔴 VM smoke test of 0.2.1 installer — not done
+- Need clean Win11 VM (snapshot), walk through `installer/SMOKE_TEST.md`
+- ~2.5h active + ~1h passive ISO download
+- Single biggest unknown: does the bundled exe work on a machine that's never had the dev environment?
 
-- `config.py:6` → `LOCAL_MODEL_ID = "google/gemma-4-E2B-it"`
-- `model_manager.py:41` → GGUF path hardcoded to `gemma-4-E2B-it-Q4_K_M.gguf`
-- `model_manager.py:47` → mmproj hardcoded to `mmproj-gemma-4-E2B-it.gguf`
-- `model_manager.py:124` → download instruction in error message hardcoded
-- `model_manager.py:142` → `chat_format="gemma"` hardcoded
-- Model file is locally present (`models/gemma-4-E2B-it-Q4_K_M.gguf`) — good for dev, bad for distribution
+### 🔴 Browser smoke of UX M-pack — not done
+- 4 UI changes in commit `3320c5d` (search empty state, graph empty state, onboarding CTA, settings reload spinner) passed AST parsing but were never clicked through in `python app.py`
+- ~15 minutes
 
-**Fix scope:** ~1 day. Add `MODEL_REGISTRY` dict in config (model_id, gguf_url, chat_format, mmproj_url, vram_gb). UI dropdown in settings tab. Default = Phi-3.5-mini.
+### 🔴 Lemon Squeezy demo video — not recorded
+- VO file `ls_demo_vo.wav` ready, script in `ls_demo_script.txt`
+- Need 5 scenes in Loom / Win+G
+- ~45 minutes
+- Required for LS submission
 
-### 🔴 Blocker #2 — Installation hostile (per handoff)
+### 🟡 LS webhook e2e — blocked externally
+- KYC submitted 2026-05-23; LS approval window 1-3 business days
+- Once approved: replace `PLACEHOLDER` in `landing/index.html` (3 occurrences) with real checkout URL, then end-to-end test purchase → key → activation
 
-- `requirements.txt` requires CUDA-specific torch + llama-cpp-python wheels
-- `setup_env.py` handles this but user must run it manually
-- HF download command in error message requires HF account
-- No .exe distribution path
+## Open issues — Yellow
 
-**Fix scope:** 2-3 days. PyInstaller wrapping `setup_env.py` + first-run model downloader from a non-HF mirror (Hugging Face mirror, Cloudflare R2, or GitHub releases for Phi-3.5).
+1. **Installer is 647 MB** because the PyInstaller bundle ships full CUDA torch wheels (~2.7 GB pre-compression). MiniLM embeddings run CPU-only (`vector_store.py`); switching to CPU-only torch would cut the installer to ~1.5 GB. Tracked in `installer/README.md` as a "verify no `.cuda()` call path" task. Not launch-blocking.
+2. **No code signing.** $300/yr in post-launch backlog. SmartScreen will warn on first download until enough installs accumulate reputation.
+3. **`dist/NoteMinds/` is 2.6 GB** in the working directory after each rebuild. `.gitignore` covers it but worth a periodic `Remove-Item -Recurse` to free disk.
+4. **Socket.IO MemoryError on 200+ notes** (NiceGUI cap). Acceptable for launch — typical first-week user has <50 notes — but flag in known-issues if a reviewer asks.
 
-### 🔴 Blocker #3 — No license system
+## Known things post-launch (not pre-launch)
 
-- No `~/.noteminds/license` referenced in code (grep returned nothing for "license" outside LICENSE file)
-- No webhook receiver
-- No trial expiration logic
+- Code signing certificate
+- README rewrite
+- Mac / Linux ports
+- `/simplify` refactors of hot paths
+- Auto-update mechanism
+- Socket.IO memory fix at scale
 
-**Fix scope:** 1 day. Lemon Squeezy webhook → simple FastAPI on VPS → email key → app checks at first run + 14-day trial.
+## Recommended sequencing (Day 3 → Day 22)
 
-## Yellow flags (fix-if-time)
-
-1. **No git.** No `.git/` directory found in root. Any crash = data loss. **Priority: do today.**
-2. **chat_history.json + privacy_log.json + tasks.json (68KB!) committed to working dir.** These are user data — must be in `.gitignore` and stored in `~/.noteminds/`, not project root.
-3. **5 .wav files** (~600KB total) for voices — probably user-recorded samples, should not be in repo, move to `assets/voices/` or download on first run.
-4. **`vision_pipeline.py`** exists but mmproj-Gemma-4 unlikely to ship → vision should be **explicitly disabled in MVP**, advertised as roadmap.
-5. **`wifi_sync.py`** in root → handoff doc says "not in MVP" — should be moved to `experimental/` or deleted to reduce confusion.
-6. **`KAGGLE_WRITEUP.md`, `SUBMISSION_CHECKLIST.md`, `noteminds_submission.ipynb`** — Kaggle leftovers, should be archived or deleted before going public.
-7. **`tasks.json` (68KB)** — looks like dev test data committed. Need to confirm and clean.
-8. **No tests directory.** Risky for paid product — at minimum smoke tests for model load, note pipeline, tool dispatch.
-
-## Estimated launch-readiness state
-
-- ✅ Core product: working
-- ✅ UI: mostly done (14 tabs)
-- ⚠️ Distribution: 0% (no installer, hardcoded gated model)
-- ⚠️ Monetization: 0% (no license, no checkout)
-- ⚠️ Marketing: 0% (no domain, no Twitter, no landing)
-- ⚠️ Polish: 50% (need to audit each tab for crash-safety, error messages, demo data)
-
-## Recommended Day 1–3 priority
-
-1. **Day 0 (today):** git init + push to private GitHub. **Non-negotiable.**
-2. **Day 1 (Mon May 25):** solve blocker #1 — model swap to Phi-3.5-mini + UI dropdown
-3. **Day 1–2:** quality audit of `onboarding.py` and `import_.py` tabs (already exist!)
-4. **Day 3:** start blocker #2 (installer prototype with PyInstaller)
-5. **Day 4–5:** blocker #3 (license system)
-
-## Open questions for user
-
-1. **Was app run end-to-end "a couple days ago" with Gemma 4 working?** If yes, switching the model is the only blocker to demo-readiness.
-2. **Hardware spec?** RTX 3060 mentioned in model_manager.py comment — confirm.
-3. **Kaggle artefacts (writeup, ipynb) — delete or archive?**
-4. **Voice cloning samples (.wav files) — yours? Or stock?** Affects whether we can ship them.
+1. **Today (Day 3)**: browser smoke M-pack, push remaining work
+2. **Day 4-5**: VM smoke + record LS demo video
+3. **Day 6-7**: wait on LS approval, wire real URL when ready, do e2e purchase test
+4. **Day 8-21**: build-in-public posts on @noteminds_app, PH launch assets (thumbnail, screenshots, copy)
+5. **Day 22 (15 Jun)**: soft launch (Twitter + Reddit)
+6. **Day 23 (16 Jun)**: BIG LAUNCH (Product Hunt 00:01 PT + Show HN)

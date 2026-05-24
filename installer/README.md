@@ -29,7 +29,7 @@ From the repo root:
 & "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" installer\noteminds.iss
 ```
 
-Output: `installer\Output\NoteMinds-Setup-0.2.0.exe`.
+Output: `installer\Output\NoteMinds-Setup-0.2.1.exe`.
 
 ## What the installer does
 

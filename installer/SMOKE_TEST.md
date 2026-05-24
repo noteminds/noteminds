@@ -3,11 +3,11 @@
 Run on a clean Win11 VM with snapshot "clean-win11" before each iteration.
 Reset to snapshot between runs.
 
-**Artifact under test:** `installer\Output\NoteMinds-Setup-0.2.0.exe` (~645 MB)
+**Artifact under test:** `installer\Output\NoteMinds-Setup-0.2.1.exe` (~647 MB)
 
 ## Pre-flight (host)
-- [ ] `NoteMinds-Setup-0.2.0.exe` matches latest git HEAD (rebuild if any code change since `e0409ed`)
-- [ ] SHA256 noted (PowerShell: `Get-FileHash installer\Output\NoteMinds-Setup-0.2.0.exe`)
+- [ ] `NoteMinds-Setup-0.2.1.exe` matches latest git HEAD (rebuild if any code change since `3320c5d`)
+- [ ] SHA256 noted (PowerShell: `Get-FileHash installer\Output\NoteMinds-Setup-0.2.1.exe`)
 
 ## Install phase
 - [ ] Copy `.exe` into VM (shared folder / drag-drop)
