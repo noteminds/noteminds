@@ -89,6 +89,23 @@ def parse_file(path: Path) -> list:
     Parse a Google Keep JSON file. Returns a list because a Takeout JSON
     bundle may contain multiple notes.
     """
+    # Guard against huge Takeout dumps — a 100+ MB single JSON file would
+    # otherwise blow up memory and then drag the entire bundle through the
+    # LLM pipeline note-by-note. 50 MB is generous for any real Keep export.
+    try:
+        size_mb = path.stat().st_size / (1024 * 1024)
+    except OSError:
+        size_mb = 0
+    if size_mb > 50:
+        return [{
+            "error": (
+                f"{path.name}: {size_mb:.0f} MB exceeds 50 MB cap — "
+                "split the Takeout bundle into per-note JSON files first."
+            ),
+            "filename": path.name,
+            "raw": "",
+        }]
+
     try:
         data = json.loads(path.read_text(encoding="utf-8", errors="replace"))
     except Exception as e:

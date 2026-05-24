@@ -36,39 +36,23 @@ class NoteVectorStore:
         """Add or update a note in the vector store."""
         if not text.strip():
             return
-        embedding = self._embed(text)
-        try:
-            self.notes_col.add(
-                ids=[note_id],
-                embeddings=[embedding],
-                documents=[text],
-                metadatas=[metadata],
-            )
-        except Exception:
-            # Document already exists — update it
-            self.notes_col.update(
-                ids=[note_id],
-                embeddings=[embedding],
-                documents=[text],
-                metadatas=[metadata],
-            )
+        # upsert is ChromaDB's native add-or-update — the old try/except
+        # silently swallowed real failures (disk full, locked SQLite) and
+        # made the UI show "saved" with nothing persisted.
+        self.notes_col.upsert(
+            ids=[note_id],
+            embeddings=[self._embed(text)],
+            documents=[text],
+            metadatas=[metadata],
+        )
 
     def add_task(self, task_id: str, text: str, metadata: dict):
-        embedding = self._embed(text)
-        try:
-            self.tasks_col.add(
-                ids=[task_id],
-                embeddings=[embedding],
-                documents=[text],
-                metadatas=[metadata],
-            )
-        except Exception:
-            self.tasks_col.update(
-                ids=[task_id],
-                embeddings=[embedding],
-                documents=[text],
-                metadatas=[metadata],
-            )
+        self.tasks_col.upsert(
+            ids=[task_id],
+            embeddings=[self._embed(text)],
+            documents=[text],
+            metadatas=[metadata],
+        )
 
     def search(
         self,

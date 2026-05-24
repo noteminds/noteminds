@@ -123,10 +123,7 @@ class EdgesRepository:
 
     def save(self, edges: EdgesFile) -> None:
         edges.schema_version = EDGES_SCHEMA_VERSION
-        self.path.write_text(
-            edges.model_dump_json(indent=2),
-            encoding="utf-8",
-        )
+        config.atomic_write_text(self.path, edges.model_dump_json(indent=2))
 
     # Mutations -----------------------------------------------------------------
 
@@ -222,10 +219,7 @@ class GoalsRepository:
 
     def save(self, gf: GoalsFile) -> None:
         gf.schema_version = GOALS_SCHEMA_VERSION
-        self.path.write_text(
-            gf.model_dump_json(indent=2),
-            encoding="utf-8",
-        )
+        config.atomic_write_text(self.path, gf.model_dump_json(indent=2))
 
     def list(self, *, status: Optional[str] = "active") -> list[Goal]:
         gf = self.load()

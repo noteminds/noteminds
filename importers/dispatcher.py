@@ -10,6 +10,7 @@ Supported inputs:
 Pass model_generate to enable Gemma 4 AI-powered note splitting for .txt files.
 Without it, falls back to fast regex splitting.
 """
+import hashlib
 import zipfile
 import tempfile
 from pathlib import Path
@@ -95,7 +96,12 @@ def detect_and_parse(uploaded_files: list, model_generate=None) -> tuple:
     seen = set()
     deduped = []
     for note in valid:
-        key = hash(note["raw"].strip()[:200])
+        # SHA1, not Python's built-in hash() — the latter is salted per
+        # process, so the same note imported in two batches would dedupe
+        # differently every run.
+        key = hashlib.sha1(
+            note["raw"].strip()[:200].encode("utf-8")
+        ).hexdigest()
         if key not in seen:
             seen.add(key)
             deduped.append(note)

@@ -35,6 +35,16 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 # straggling read-only access still works.
 BASE_DIR = APP_DIR
 
+
+def atomic_write_text(path, text: str, *, encoding: str = "utf-8") -> None:
+    """Write `text` to `path` atomically. Avoids truncating user data on a
+    crash mid-write: writes to a sibling `.tmp` file first, then uses
+    `os.replace` which is atomic on Windows + POSIX."""
+    p = Path(path)
+    tmp = p.with_suffix(p.suffix + ".tmp")
+    tmp.write_text(text, encoding=encoding)
+    os.replace(tmp, p)
+
 # ── Model registry ────────────────────────────────────────────────────────────
 # Models that NoteMinds ships with. All are ungated on Hugging Face so the
 # first-run downloader doesn't need an account/token. Q4_K_M chosen as the

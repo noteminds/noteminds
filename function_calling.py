@@ -429,8 +429,9 @@ def _load_tasks() -> list:
 
 
 def _save_tasks(tasks: list):
-    Path(config.TASKS_FILE).write_text(
-        json.dumps(tasks, ensure_ascii=False, indent=2), encoding="utf-8"
+    config.atomic_write_text(
+        config.TASKS_FILE,
+        json.dumps(tasks, ensure_ascii=False, indent=2),
     )
 
 
@@ -445,8 +446,9 @@ def _load_contacts() -> list:
 
 
 def _save_contacts(contacts: list):
-    Path(config.CONTACTS_FILE).write_text(
-        json.dumps(contacts, ensure_ascii=False, indent=2), encoding="utf-8"
+    config.atomic_write_text(
+        config.CONTACTS_FILE,
+        json.dumps(contacts, ensure_ascii=False, indent=2),
     )
 
 
