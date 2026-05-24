@@ -18,7 +18,7 @@
 ;   - wait for the first-run downloader (Day 2 deliverable).
 
 #define MyAppName "NoteMinds"
-#define MyAppVersion "0.2.0"
+#define MyAppVersion "0.2.1"
 #define MyAppPublisher "NoteMinds"
 #define MyAppURL "https://noteminds.app"
 #define MyAppExeName "NoteMinds.exe"
@@ -42,6 +42,9 @@ SolidCompression=yes
 WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
+; Icon shown in Programs & Features, the setup wizard title bar, and
+; the generated uninstaller. Same .ico embedded into the exe by PyInstaller.
+SetupIconFile=..\static\icon.ico
 ; User data lives in %USERPROFILE%\.noteminds — see config.DATA_DIR.
 ; The installer never touches it, so uninstall preserves notes/chat/cards.
 UninstallDisplayName={#MyAppName} {#MyAppVersion}

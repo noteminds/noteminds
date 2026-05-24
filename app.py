@@ -4,11 +4,61 @@ NoteMinds — NiceGUI UI entry point.
 Thin shell: wires the 12 tabs (defined in ui_pkg/tabs/), the header,
 sidebar, and lifecycle. Theme + state + routes + widgets live in ui_pkg/.
 """
+import os
+
+# ── Hugging Face offline lockdown ───────────────────────────────────────────
+# CRITICAL for our privacy claim. By default, even with models fully cached
+# locally, sentence-transformers and huggingface_hub send unauthenticated
+# HEAD requests to huggingface.co on every load to:
+#   - check for a newer model revision (ETag comparison)
+#   - report a one-line "user-agent" usage ping
+# Both show up in our privacy panel as outbound traffic — directly
+# contradicting "Your notes never leave the device · the only outbound
+# traffic is license verification." Brand-trust killer.
+#
+# These env vars MUST be set before any huggingface_hub / transformers /
+# sentence_transformers import, because they're consulted at import time
+# to wire up the offline transport. Setting them in app.py top is enough
+# for both standalone (__main__) and frozen-launcher (runpy.run_module)
+# invocations — env-var lookup happens lazily inside the libraries.
+#
+# First-run note: the installer is expected to ship with the embedding
+# model already in ~/.cache/huggingface/hub/ (see setup_env.py /
+# model_manager.py). If a user wipes the cache, this offline mode will
+# surface a FileNotFoundError that init_backend reports to the splash.
+os.environ["HF_HUB_OFFLINE"] = "1"
+os.environ["TRANSFORMERS_OFFLINE"] = "1"
+os.environ["HF_DATASETS_OFFLINE"] = "1"
+os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
+os.environ["HF_HUB_DISABLE_IMPLICIT_TOKEN"] = "1"
+
 import asyncio
 import json
-import os
 from pathlib import Path
 from typing import Optional
+
+# ── platform.uname() WMI hang workaround ────────────────────────────────────
+# Python 3.12 reimplemented platform.win32_ver() to query WMI. On systems
+# where the WMI service is slow or broken (corporate Group Policy, antivirus
+# interference, broken winmgmt) any code path that calls platform.machine()
+# / platform.uname() / platform.win32_ver() hangs indefinitely. This bites:
+#   - pywebview's winforms backend on import (launcher process)
+#   - transformers / huggingface_hub's user-agent builder
+#   - chromadb's telemetry probe (we disable it but the import path runs)
+#   - hardware.py's GPU detection helpers
+# Pre-populating platform._uname_cache makes platform.uname() return the
+# cached tuple without ever touching WMI. Architecture is read from
+# struct.calcsize (no syscall). MUST happen before any heavy imports.
+if os.name == "nt":
+    import platform as _platform
+    import struct as _struct
+    if getattr(_platform, "_uname_cache", None) is None:
+        _arch = "AMD64" if _struct.calcsize("P") * 8 == 64 else "x86"
+        _platform._uname_cache = _platform.uname_result(
+            system="Windows",
+            node=os.environ.get("COMPUTERNAME", ""),
+            release="10", version="10.0", machine=_arch,
+        )
 
 # Harden the Edge WebView2 runtime BEFORE NiceGUI / pywebview spawn it.
 # WebView2 is Chromium under the hood and inherits Edge's anonymous
@@ -450,7 +500,10 @@ if __name__ in {"__main__", "__mp_main__"}:
         # the LAN reach the user's notes. Override with NOTEMINDS_HOST
         # if you need network access during dev.
         host=os.environ.get("NOTEMINDS_HOST", "127.0.0.1"),
-        port=7860,
+        # Launcher picks a free port from 7860-7870 and passes it via
+        # env var, so two NoteMinds installs (or a collision with
+        # Gradio / SD WebUI) don't break startup.
+        port=int(os.environ.get("NOTEMINDS_PORT", "7860")),
         title="NoteMinds — Local AI Notes",
         favicon="static/mnemo-favicon.svg",
         dark=False,          # force light mode (we have a warm cream theme)
