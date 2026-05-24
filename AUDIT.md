@@ -1,4 +1,15 @@
-# NoteMinds — Code Audit (Day 3, 24 May 2026)
+# NoteMinds — Code Audit (Day 3, 24 May 2026 — closed)
+
+> **Session-end update:** the audit triggered a 3-agent codebase sweep that
+> surfaced 13 buyer-relevant issues; ALL 13 fixed in the same session
+> across commits `5edfe3d`, `fd0d72c`, `c0aaf45`, `dbe9b61`. Additional
+> launcher buffering bug (`2880bbd`) and timer perf reduction (`c75b379`)
+> shipped after first install. Installer 0.2.2 built, installed, sanity
+> walk + activation e2e tested. Detailed session log in
+> `~/.claude/projects/.../memory/project_day3_done.md`. The rest of this
+> file is the morning snapshot kept for context.
+
+
 
 > Supersedes the original Day-0 audit (22 May). The three blockers it
 > opened are resolved; this rewrite reflects the actual launch-readiness
