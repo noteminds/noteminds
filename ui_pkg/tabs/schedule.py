@@ -314,9 +314,8 @@ def build_schedule_tab():
                                 + "</div>"
                             )
                         ui.button(icon="edit",
-                                  on_click=lambda _e=None: ui.notify(
-                                      "Edit coming soon", position="bottom",
-                                  )) \
+                                  on_click=lambda _e=None, _ev=ev:
+                                      _open_edit_dialog(_ev)) \
                             .props("flat dense round size=sm color=stone-7") \
                             .tooltip("Edit")
                         ui.button(icon="delete",
@@ -394,6 +393,109 @@ def build_schedule_tab():
         new_event_dialog.close()
         ui.notify("Event created", position="bottom")
         # Snap selection to the new event's day
+        state["week_start"] = _monday(dt.date())
+        state["selected"] = dt.date()
+        render()
+
+    # ── Edit event dialog ──
+    # Mirrors the new-event dialog but pre-fills from an existing event and
+    # rewrites it in-place by id. schedule_manager has no update API, so we
+    # follow the same direct-JSON pattern _delete_event uses.
+    edit_state = {"id": None}
+    edit_dialog = ui.dialog()
+    with edit_dialog:
+        with ui.element("div").classes("nm-modal__card").style(
+            "padding:24px;min-width:380px;"
+        ):
+            ui.html(
+                '<h3 style="font-size:16px;margin-bottom:12px;'
+                'color:var(--nm-text);font-weight:600;">Edit event</h3>'
+            )
+            ee_title = (
+                ui.input(label="Title")
+                .props("outlined dense").classes("w-full")
+            )
+            with ui.row().classes("w-full no-wrap").style("gap:8px;"):
+                ee_date = (
+                    ui.input(label="Date (YYYY-MM-DD)")
+                    .props("outlined dense").classes("flex-1")
+                )
+                ee_time = (
+                    ui.input(label="Time (HH:MM)")
+                    .props("outlined dense").style("width:140px;")
+                )
+            ee_loc = (
+                ui.input(label="Location (optional)")
+                .props("outlined dense").classes("w-full")
+            )
+            ee_desc = (
+                ui.input(label="Notes (optional)")
+                .props("outlined dense").classes("w-full")
+            )
+            with ui.row().classes("w-full justify-end no-wrap").style(
+                "gap:8px;margin-top:16px;"
+            ):
+                ui.button("Cancel",
+                          on_click=lambda: edit_dialog.close()) \
+                    .props("flat color=stone-7")
+                ui.button("Save", icon="save",
+                          on_click=lambda: _save_edit()) \
+                    .props("color=orange-9")
+
+    def _open_edit_dialog(ev: dict):
+        edit_state["id"] = ev.get("id")
+        ee_title.value = ev.get("title", "")
+        ee_date.value = ev.get("date", "") or date.today().isoformat()
+        ee_time.value = ev.get("time", "") or "00:00"
+        ee_loc.value = ev.get("location", "") or ""
+        ee_desc.value = ev.get("description", "") or ""
+        edit_dialog.open()
+
+    def _save_edit():
+        ev_id = edit_state["id"]
+        if not ev_id:
+            edit_dialog.close()
+            return
+        title = (ee_title.value or "").strip()
+        if not title:
+            ui.notify("Title required", type="warning", position="bottom")
+            return
+        date_s = (ee_date.value or "").strip()
+        time_s = (ee_time.value or "00:00").strip()
+        try:
+            dt = datetime.fromisoformat(f"{date_s}T{time_s}")
+        except Exception:
+            ui.notify(
+                "Use YYYY-MM-DD + HH:MM", type="warning", position="bottom",
+            )
+            return
+        p = Path(config.SCHEDULE_FILE)
+        try:
+            data = json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
+            updated = False
+            for e in data:
+                if e.get("id") == ev_id:
+                    e["title"] = title
+                    e["date"] = dt.date().isoformat()
+                    e["time"] = dt.strftime("%H:%M")
+                    e["location"] = (ee_loc.value or "").strip()
+                    e["description"] = (ee_desc.value or "").strip()
+                    updated = True
+                    break
+            if not updated:
+                ui.notify("Event vanished — refreshing", position="bottom")
+                edit_dialog.close()
+                render()
+                return
+            p.write_text(
+                json.dumps(data, ensure_ascii=False, indent=2, default=str),
+                encoding="utf-8",
+            )
+        except Exception as e:
+            notify_error("Couldn't save your changes.", e)
+            return
+        edit_dialog.close()
+        ui.notify("Event updated", position="bottom")
         state["week_start"] = _monday(dt.date())
         state["selected"] = dt.date()
         render()

@@ -112,11 +112,12 @@ def notify_license_changed() -> None:
     """Settings calls this after activate / deactivate / revalidate so gated
     tabs re-render. Observer failures are swallowed — one broken tab must not
     break the rest."""
+    import sys as _sys
     for fn in list(_license_observers):
         try:
             fn()
         except Exception as e:
-            print(f"license observer failed: {e}")
+            print(f"license observer failed: {e}", file=_sys.stderr)
 
 
 # ── Helpers ──────────────────────────────────────────────────────────────────

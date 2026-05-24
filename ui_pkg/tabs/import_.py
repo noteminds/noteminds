@@ -472,7 +472,7 @@ def _build_import_tab_body():
                 position="bottom",
             )
             state["totals"]["files"] += 1
-            file_tasks = file_events = 0
+            file_tasks = file_events = file_skipped = 0
 
             for idx, note in enumerate(parsed_notes, 1):
                 source = note.get("source", "text")
@@ -494,6 +494,7 @@ def _build_import_tab_body():
                     )
                 except Exception as ex:
                     print(f"Import: process_note failed on note {idx}: {ex}")
+                    file_skipped += 1
                     continue
 
                 privacy_monitor.increment("local_inference_calls")
@@ -538,17 +539,27 @@ def _build_import_tab_body():
                 _add_result_row(filename, source, result, tasks_made)
                 _render_stats()
 
+            file_imported = len(parsed_notes) - file_skipped
+            skipped_line = (
+                f", {file_skipped} skipped" if file_skipped else ""
+            )
             progress_html.set_content(
                 '<div style="margin-top:8px;font-size:12px;'
                 'color:var(--nm-success);font-weight:600;">Done — '
                 + _html_escape(filename)
-                + f": {len(parsed_notes)} notes, {file_tasks} tasks, "
-                f"{file_events} events</div>"
+                + f": {file_imported} notes, {file_tasks} tasks, "
+                f"{file_events} events{skipped_line}</div>"
             )
-            ui.notify(
-                f"Imported {len(parsed_notes)} notes from {filename}",
-                position="bottom",
-            )
+            if file_skipped:
+                notify_error(
+                    f"Imported {file_imported} of {len(parsed_notes)} notes "
+                    f"from {filename} — {file_skipped} couldn't be processed.",
+                )
+            else:
+                ui.notify(
+                    f"Imported {file_imported} notes from {filename}",
+                    position="bottom",
+                )
 
             if _shared._GRAPH_REBUILD_HOOK:
                 try:

@@ -606,10 +606,6 @@ def _build_gaps_panel():
         ui.space()
     gaps_col = ui.column().classes("w-full").style("gap:10px;")
 
-    def _quiz_me(topic: str):
-        ui.notify(f"Quiz on '{topic}' coming soon — switch to Quiz tab",
-                  position="bottom")
-
     def refresh():
         gaps_col.clear()
         try:
@@ -677,10 +673,6 @@ def _build_gaps_panel():
                                 + (f"  ·  {_html_escape(msg)}" if msg else "")
                                 + "</div>"
                             )
-                        ui.button("Quiz me", icon="science",
-                                  on_click=lambda _e=None, t=topic:
-                                      _quiz_me(t)) \
-                            .props("flat dense color=orange-9")
 
     detect_btn.on("click", refresh)
 
