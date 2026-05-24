@@ -425,7 +425,7 @@ def generate(messages: list, tools: Optional[list] = None,
              max_new_tokens: Optional[int] = None,
              temperature: Optional[float] = None,
              grammar: Optional[str] = None) -> str:
-    """Call Gemma 4 (via llama.cpp) and return raw output.
+    """Call the active local LLM (via llama.cpp) and return raw output.
 
     If images are passed and a vision handler is loaded, each image is encoded
     into the last user message as an OpenAI-style image_url content block.
@@ -438,9 +438,9 @@ def generate(messages: list, tools: Optional[list] = None,
 
     if images and _chat_handler is None:
         return (
-            "Vision is unavailable in this build — no mmproj projector loaded.\n"
-            "To enable photo input, download a Gemma 4 vision projector GGUF to "
-            "./models/ (filename like mmproj-gemma-4-E2B-it.gguf) and restart."
+            "Vision is unavailable in this build — no mmproj projector loaded "
+            "for the current model. Vision input is post-launch on the NoteMinds "
+            "roadmap."
         )
 
     chat_messages = _messages_to_prompt(messages, tools=tools)

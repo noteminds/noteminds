@@ -169,8 +169,10 @@ def build_study_tab():
 
     # Initial selection
     _select_sub(state["sub"])
-    # Re-fresh summary on a slow timer (catches deck changes from chat)
-    ui.timer(5.0, _refresh_summary)
+    # Re-fresh summary on a slow timer (catches deck changes from chat).
+    # 30s, not 5s — the timer runs even when the user is on a different
+    # tab, and the higher cadence was a needless Socket.IO churn driver.
+    ui.timer(30.0, _refresh_summary)
 
 
 def _build_quiz_panel(quiz_engine):

@@ -93,7 +93,9 @@ from ui_pkg.tabs.chat import build_chat_tab
 from ui_pkg.tabs.graph_tab import build_graph_tab
 from ui_pkg.tabs.import_ import build_import_tab
 from ui_pkg.tabs.onboarding import maybe_show_onboarding
-from ui_pkg.tabs.photo import build_photo_tab
+# Photo tab (vision pipeline) is post-launch — no mmproj ships with any
+# model in MODEL_REGISTRY, so Process always fails with "Vision adapter
+# not loaded". Hidden until vision lands. Module kept on disk.
 from ui_pkg.tabs.privacy import build_privacy_tab
 from ui_pkg.tabs.schedule import build_schedule_tab
 from ui_pkg.tabs.search import build_search_tab
@@ -238,7 +240,6 @@ def main_page():
             _sidebar_item("Study", "school", "Study", _count_due_cards())
 
             ui.html('<div class="nm-sidebar__group">Capture &amp; system</div>')
-            _sidebar_item("Photo", "photo_camera", "Photo")
             _sidebar_item("Import", "upload_file", "Import")
             _sidebar_item("Privacy", "lock", "Privacy")
             _sidebar_item("Settings", "settings", "Settings")
@@ -263,7 +264,6 @@ def main_page():
                     t_tasks = ui.tab("Tasks", icon="task_alt")
                     t_schedule = ui.tab("Schedule", icon="calendar_month")
                     t_study = ui.tab("Study", icon="school")
-                    t_photo = ui.tab("Photo", icon="photo_camera")
                     t_import = ui.tab("Import", icon="upload_file")
                     t_privacy = ui.tab("Privacy", icon="lock")
                     t_settings = ui.tab("Settings", icon="settings")
@@ -287,8 +287,6 @@ def main_page():
                         build_schedule_tab()
                     with ui.tab_panel(t_study):
                         build_study_tab()
-                    with ui.tab_panel(t_photo):
-                        build_photo_tab()
                     with ui.tab_panel(t_import):
                         build_import_tab()
                     with ui.tab_panel(t_privacy):
