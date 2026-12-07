@@ -1,9 +1,0 @@
-NoteMinds is an offline AI notes assistant for Windows. Everything — language model inference, voice transcription, and semantic search — runs locally on your own GPU. No cloud, no API keys, no monthly fees.
-
-Let me add a quick note about a meeting next week. I'll write it in plain text, and NoteMinds embeds it locally and adds it to my personal knowledge graph automatically.
-
-Now I'll ask Mnemo, the built-in assistant, about my schedule. It reads my notes through semantic search and answers using a local language model. The note I just wrote shows up immediately in the response, with the source linked.
-
-This is the privacy panel. It logs every outbound network call the app makes since install. As you can see, the only traffic is license verification — once on activation, and then once every thirty days. Your notes themselves never leave the device.
-
-NoteMinds is a one-time twenty-nine-dollar purchase. Lifetime license, no subscription, thirty-day refund window. Public launch is June sixteenth, twenty twenty-six. Thanks for watching.
