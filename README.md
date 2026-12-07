@@ -1,10 +1,10 @@
 # NoteMinds
 
-> **Your notes never leave your machine. Ever.**
-> An offline AI assistant for capturing, structuring, and recalling your notes — runs entirely on your GPU.
+> **Your notes stay on your machine by design.**
+> An offline AI assistant for capturing, structuring, and recalling your notes — runs locally on your GPU, with a CPU-only fallback.
 
 [![License: FSL-1.1-ALv2](https://img.shields.io/badge/license-FSL--1.1--ALv2-stone)](LICENSE)
-[![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%2B-blue)](https://noteminds.app)
+[![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%2B-blue)](https://www.microsoft.com/windows)
 [![Backend: llama.cpp](https://img.shields.io/badge/backend-llama.cpp-purple)](https://github.com/ggml-org/llama.cpp)
 [![Python: 3.12](https://img.shields.io/badge/python-3.12-brightgreen)](https://python.org)
 
@@ -12,11 +12,11 @@
 
 ## Why NoteMinds
 
-Cloud-based AI note apps want your thoughts. Your journal entries, your tax notes, your half-formed business ideas, your medical scribbles — all uploaded to someone else's server, indexed for training, retained for "abuse detection."
+Cloud-based AI note apps can send your notes to remote servers for processing. Your journal entries, your tax notes, your half-formed business ideas, your medical scribbles — data you may prefer to keep on your own machine.
 
-**NoteMinds runs the model on your machine.** Your notes, voice transcriptions, photos, and chats with the assistant stay on your hard drive. The only network call the app makes is license verification — once when you activate, once every 30 days. Everything else is local.
+**NoteMinds runs the model on your machine.** Your notes, voice transcriptions, and chats with the assistant are designed to stay on your hard drive. Network access may be required for model downloads and the existing license verification mechanism. AI processing is local.
 
-You don't have to trust us. The Privacy tab keeps a live log of every outbound call, and includes step-by-step instructions for verifying with Chrome DevTools, `netstat`, or Wireshark. If anything ever leaves the machine besides the license check, it's a bug.
+The Privacy tab keeps a live log of the latest 50 outbound events recorded by the application, and includes step-by-step instructions for verifying network activity with Chrome DevTools, `netstat`, or Wireshark.
 
 ---
 
@@ -28,31 +28,19 @@ You don't have to trust us. The Privacy tab keeps a live log of every outbound c
 - 🃏 **Study & spaced repetition** — generate flashcards from your study notes, run active-recall quizzes, track retention with the SM-2 algorithm (same as Anki).
 - 🎙️ **Voice in / out** — Whisper transcribes your speech (99 languages), Kokoro speaks responses back. All on-device.
 - 📥 **Bulk import** — drop one or many `.txt` files; each chunk is categorized, indexed, and routed into Notes / Tasks / Schedule in one pass.
-- 🔒 **Privacy dashboard** with live counters and a complete log of every outbound network call.
+- 🔒 **Privacy dashboard** with live counters and a log of the latest 50 recorded outbound network events.
 
 ---
 
-## Buy it
+## Demo mode
 
-NoteMinds is **$29 lifetime** for up to **3 devices**, with a **30-day no-questions refund**.
-
-👉 **Buy and download at [noteminds.app](https://noteminds.app)**
-
-What you get:
-- A signed Windows installer (`NoteMinds-Setup-x.y.z.exe`) — one-click install, no Python or CUDA setup needed.
-- One license key, activates up to 3 of your machines.
-- Lifetime updates to the 1.x series.
-- Email support from the developer.
-
-No subscription. No telemetry. No "free tier with limits." The activated app is the full app.
-
-### Demo mode
-
-Before you buy, the unactivated app runs in **demo mode**:
+The unactivated app runs in **demo mode**:
 - All 20 sample notes from `demo_data/sample_notes.json` are loaded read-only.
-- Chat, search, graph, and study features work against the demo data so you can feel the product.
+- Chat, search, graph, and study features work against the demo data so you can explore the application.
 - Capture, import, and editing are disabled until you activate a license.
-- Zero network traffic. The app does not phone home before you buy.
+- Local AI features require the relevant models to be installed; first-run downloads may require network access.
+
+Development is currently paused, and the original commercial activation service may no longer be available.
 
 ---
 
@@ -67,7 +55,7 @@ Before you buy, the unactivated app runs in **demo mode**:
 | 🗄 Vector database | ChromaDB | Local disk | — |
 | 📁 Note storage | JSON + ChromaDB | Local disk | — |
 
-**Minimum:** Windows 10/11, 4 GB VRAM (RTX 3050 / 3060 / Steam Deck OLED), 8 GB RAM, ~6 GB disk space.
+**Minimum:** Windows 10/11, 4 GB VRAM (e.g. RTX 3050 / 3060), 8 GB RAM, ~6 GB disk space.
 
 **CPU-only fallback:** runs without a GPU, ~2–4 tok/s — usable for casual capture, slow for chat.
 
@@ -75,19 +63,19 @@ Before you buy, the unactivated app runs in **demo mode**:
 
 ## Privacy commitment
 
-NoteMinds makes exactly **one type of network request: license verification.**
+NoteMinds is designed for local AI processing. Network access may be required for initial model downloads and the existing license verification mechanism:
 
 - Once when you activate a license (sends your license key + an anonymous per-install machine ID)
 - Once every 30 days to confirm the license is still valid
 
-That's it. **No telemetry. No analytics. No usage data. No notes, voice, chat, or files — ever.**
+Notes, voice, and chat data are intended to be processed locally. The application-level log does not independently establish the absence of other network traffic.
 
 The Privacy tab shows this live:
-- A complete log of every outbound network call the app has made, with timestamp, endpoint, and result.
+- A log of the latest 50 outbound network events recorded by the application, with timestamp, endpoint, and result.
 - Counters for every local AI inference, note processed, transcription, and TTS call.
 - Three step-by-step audit guides (Chrome DevTools, `netstat`/`lsof`, Wireshark) you can run yourself.
 
-If you ever see a network call that isn't a license check, that's a bug — please [report it](mailto:support@noteminds.app).
+The log is limited to instrumented events; use an independent network monitoring tool to inspect traffic outside its coverage.
 
 ---
 
@@ -139,7 +127,7 @@ Importers:
 
 ## Build from source
 
-NoteMinds is a Python application. If you have a license, you can also build and run it directly from source — useful for auditing or running on Linux/macOS (the official installer is Windows-only at launch).
+NoteMinds is a Python application. You can build and run it directly from source — useful for auditing the code or experimenting with Linux/macOS (the installer targets Windows). The existing activation mechanism may still restrict some features.
 
 ### Prerequisites
 - **Python 3.12** (Kokoro requires `<3.13` — install from [python.org legacy installer](https://www.python.org/downloads/release/python-31210/))
@@ -149,7 +137,7 @@ NoteMinds is a Python application. If you have a license, you can also build and
 ### Setup
 
 ```powershell
-git clone <repo-url>
+git clone https://github.com/noteminds/noteminds.git
 cd noteminds
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -178,7 +166,7 @@ All settings live in `config.py` and a handful of environment variables.
 | Setting | Default | Description |
 |---|---|---|
 | `NOTEMINDS_DATA_DIR` (env) | `~/.noteminds` | Where notes, models, license, and preferences are stored |
-| `NOTEMINDS_LICENSE_SERVER` (env) | `https://license.noteminds.app` | License server URL |
+| `NOTEMINDS_LICENSE_SERVER` (env) | `https://license.noteminds.app` | Original license server URL (may be unavailable) |
 | `NOTEMINDS_N_GPU_LAYERS` (env) | `-1` | `-1` = all layers on GPU; `0` for CPU-only |
 | Active model | Phi-3.5-mini-instruct | Switch in Settings → Diagnostics → Model |
 
@@ -188,9 +176,9 @@ User data lives entirely under `~/.noteminds/` — back that folder up and you'v
 
 ## Hardware
 
-| GPU class | VRAM | Speed |
+| GPU class | VRAM | Estimated speed |
 |---|---|---|
-| RTX 3060 / 3050 / Steam Deck OLED | 4–6 GB | ~15–25 tok/s |
+| RTX 3060 / 3050 | 4–6 GB | ~15–25 tok/s |
 | RTX 4070 / 3070 / 2080 | 8–12 GB | ~30–50 tok/s |
 | CPU only (no GPU) | uses RAM | ~2–4 tok/s |
 
@@ -228,6 +216,8 @@ noteminds/
 
 ## Roadmap
 
+Development is currently paused. The following items reflect the original roadmap:
+
 - **macOS and Linux installers** — code is already cross-platform; just need the build/sign pipeline.
 - **First-class importers** — parser modules for Apple Notes / Google Keep / Obsidian / Bear / Notion live in `importers/`; bringing them into the Import tab UI is the next big addition.
 - **Multimodal vision (Phi-4-Vision)** — current Phi-3.5-mini is text-only; once Phi-4-Vision lands a stable GGUF + mmproj, photo notes are a single-config swap.
@@ -236,24 +226,12 @@ noteminds/
 
 ---
 
-## Support
-
-- Email: [support@noteminds.app](mailto:support@noteminds.app)
-- Bug reports: [github.com/noteminds-app/noteminds/issues](https://github.com/noteminds-app/noteminds/issues)
-- Updates: [@noteminds_app](https://x.com/noteminds_app)
-
----
-
 ## License
 
 NoteMinds source is released under the [**Functional Source License v1.1**](LICENSE) with an Apache 2.0 Future License (FSL-1.1-ALv2). In short:
 
-- **You can** read, modify, and self-build the source for your own use; run it internally; use it for research, education, or evaluation; offer professional services around it that don't compete with NoteMinds.
-- **You can't** redistribute it, resell it, host it as a service, or build a competing product from it — without a separate commercial agreement.
-- **In two years** each released version automatically becomes Apache 2.0. No bait-and-switch — the open-source fallback is baked into the license itself.
-
-A paid license is what entitles you to run the official NoteMinds app on up to 3 of your own machines (the activation gate enforced by the app). The FSL above governs the source code itself.
+- **You can** read, use, modify, self-build, and redistribute the source for permitted non-competing purposes, subject to the terms in [LICENSE](LICENSE).
+- **You can't** use the software for a Competing Use as defined in the license.
+- **After two years** from the release of each version, an additional Apache 2.0 license becomes available for that version.
 
 Third-party components retain their original licenses (Phi-3.5-mini under [Microsoft Research License](https://huggingface.co/microsoft/Phi-3.5-mini-instruct/blob/main/LICENSE); llama.cpp, NiceGUI, ChromaDB, Whisper, Kokoro under their respective open-source licenses).
-
-Full commercial terms and FAQ at [noteminds.app/license](https://noteminds.app/license).
