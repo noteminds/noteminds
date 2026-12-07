@@ -10,6 +10,16 @@
 
 ---
 
+## Demo
+
+A walkthrough of NoteMinds, narrated using its own
+on-device text-to-speech engine.
+
+https://github.com/user-attachments/assets/451b0c24-aa0c-4e83-a808-254356b7b749
+
+
+---
+
 ## Why NoteMinds
 
 Cloud-based AI note apps can send your notes to remote servers for processing. Your journal entries, your tax notes, your half-formed business ideas, your medical scribbles — data you may prefer to keep on your own machine.
